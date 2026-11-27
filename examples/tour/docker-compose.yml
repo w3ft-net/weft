@@ -4,7 +4,7 @@
 # dashboard, a producer feeding six log streams, and the web app on a Vite server.
 #
 #   CODEARTIFACT_AUTH_TOKEN=... docker compose up -d --build
-#   open http://localhost:25173        (user tour, password tour)
+#   open http://localhost:25173        (the dev server signs in as tour/tour)
 #
 # Used by the end-to-end test (e2e/): go test -tags e2e ./e2e/ -v
 name: weft-tour
@@ -105,6 +105,7 @@ services:
       secrets:
         - codeartifact_token
     environment:
+      <<: *auth
       WEFT_API_URL: http://api:8080
     ports:
       - "25173:5173"

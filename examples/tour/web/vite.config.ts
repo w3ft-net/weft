@@ -29,6 +29,15 @@ export default defineConfig({
       '/api': {
         target: process.env.WEFT_API_URL ?? 'http://localhost:8080',
         changeOrigin: true,
+        // The tour is a local demo: the dev server signs in for the browser, so
+        // nobody meets a Basic-auth prompt. Set the same credential the api has.
+        headers: process.env.WEFT_BASIC_AUTH_USER
+          ? {
+              Authorization:
+                'Basic ' +
+                Buffer.from(`${process.env.WEFT_BASIC_AUTH_USER}:${process.env.WEFT_BASIC_AUTH_PASSWORD ?? ''}`).toString('base64'),
+            }
+          : undefined,
       },
     },
   },
