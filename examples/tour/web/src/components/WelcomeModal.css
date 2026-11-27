@@ -1,0 +1,42 @@
+/* Welcome dialog — a .tui-pane over a dimmed backdrop. */
+.welcome-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 10, 20, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 16px;
+}
+
+.welcome-modal {
+  max-width: 64ch;
+  width: 100%;
+  padding: 20px 3ch 14px;
+  margin: 0;
+}
+
+/* The backdrop isn't the page colour, so knock the title out to the
+   pane's own surface instead. */
+.welcome-modal .tui-pane-title { background: var(--bg-surface); }
+
+.welcome-modal-body {
+  color: var(--text-primary);
+  margin: 0 0 12px;
+  max-width: 62ch;
+}
+
+.welcome-modal-body strong {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.welcome-modal-body-quiet { color: var(--text-dim); }
+
+.welcome-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2ch;
+  margin-top: 16px;
+}

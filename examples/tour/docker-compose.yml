@@ -1,0 +1,120 @@
+# The tour: the single-machine stack (api, coordinator and compute, with shards
+# launched by the coordinator as sibling containers) plus the Loom Inc demo: a
+# seed that mints the producer's tokens and writes the scripts, crons and
+# dashboard, a producer feeding six log streams, and the web app on a Vite server.
+#
+#   CODEARTIFACT_AUTH_TOKEN=... docker compose up -d --build
+#   open http://localhost:25173        (user tour, password tour)
+#
+# Used by the end-to-end test (e2e/): go test -tags e2e ./e2e/ -v
+name: weft-tour
+
+x-weft: &weft
+  image: weft-tour
+  pull_policy: never
+
+x-auth: &auth
+  WEFT_BASIC_AUTH_USER: tour
+  WEFT_BASIC_AUTH_PASSWORD: tour
+
+services:
+  compute:
+    <<: *weft
+    build:
+      context: ../../..
+      dockerfile: weft-core/examples/tour/Dockerfile
+    environment:
+      ROLE: compute
+      SHARD_SECRET: tour-shard-secret
+
+  coordinator:
+    <<: *weft
+    environment:
+      <<: *auth
+      ROLE: coordinator
+      DB_DSN: /var/lib/weft/weft.db
+      SHARD_SECRET: tour-shard-secret
+      COMPUTE_ADDR: compute:9010
+      COORDINATOR_LOCAL_ADDR: 0.0.0.0:9025
+      SHARE_URL_BASE: http://localhost:25173
+      # The Docker launcher: shards are sibling containers that bind-mount a
+      # per-shard directory of the host path, which the coordinator also sees
+      # at WEFT_LOCAL_DATA_ROOT.
+      WEFT_SHARD_IMAGE: weft-tour
+      WEFT_DOCKER_NETWORK: weft-tour_default
+      WEFT_HOST_DATA_ROOT: ${WEFT_HOST_DATA_ROOT:-${PWD}/.e2e/shard-data}
+      WEFT_LOCAL_DATA_ROOT: /opt/app/shard-data
+      WEFT_COORDINATOR_ADDR: coordinator:9026
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${WEFT_HOST_DATA_ROOT:-${PWD}/.e2e/shard-data}:/opt/app/shard-data
+      - weft-state:/var/lib/weft
+    ports:
+      - "29020:9020"
+      - "29021:9021"
+    depends_on:
+      - compute
+
+  api:
+    <<: *weft
+    environment:
+      <<: *auth
+      ROLE: api
+      DB_DSN: /var/lib/weft/weft.db
+      COORDINATOR_ADDR: coordinator:9025
+      BASE_URL: http://localhost:25173
+      API_BASE_URL: http://localhost:25173
+    volumes:
+      - weft-state:/var/lib/weft
+    ports:
+      - "28080:8080"
+    depends_on:
+      - coordinator
+    restart: on-failure
+
+  # Mints the producer's tokens into the shared volume, then gives the three
+  # services their schema and writes the files the lessons read, once the
+  # producer's first lines have arrived. Exits when done.
+  seed:
+    <<: *weft
+    environment:
+      <<: *auth
+      ROLE: seed
+      API_URL: http://api:8080
+    volumes:
+      - loom-run:/run/loom
+    depends_on:
+      - api
+    restart: on-failure
+
+  producer:
+    <<: *weft
+    environment:
+      ROLE: producer
+      COORDINATOR_ADDR: coordinator:9020
+    volumes:
+      - loom-run:/run/loom
+    depends_on:
+      - coordinator
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ../../..
+      dockerfile: weft-core/examples/tour/Dockerfile.web
+      secrets:
+        - codeartifact_token
+    environment:
+      WEFT_API_URL: http://api:8080
+    ports:
+      - "25173:5173"
+    depends_on:
+      - api
+
+secrets:
+  codeartifact_token:
+    environment: CODEARTIFACT_AUTH_TOKEN
+
+volumes:
+  weft-state:
+  loom-run:

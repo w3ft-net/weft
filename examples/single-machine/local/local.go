@@ -5,6 +5,7 @@
 package local
 
 import (
+	"database/sql"
 	"fmt"
 	"os"
 
@@ -85,6 +86,9 @@ const DefaultPath = "weft.db"
 // backends and commands are built over.
 type Local struct {
 	*deployment.Deployment
+	// DB is the database every store shares, for a deployment that keeps a table
+	// of its own beside them.
+	DB *sql.DB
 	// Stores is every store the one database holds.
 	Stores *sqlite.Stores
 	// History is the git repository that records tracked files.
@@ -157,5 +161,5 @@ func Open(path string, opts ...Option) (*Local, func(), error) {
 		},
 		AlertTargets: []alerting.AlertTarget{alerting.EmailTarget{SMTP: alerting.SMTPFromEnv()}},
 	}
-	return &Local{Deployment: d, Stores: stores, History: hist}, func() { hist.Close(); sdb.Close() }, nil
+	return &Local{Deployment: d, DB: sdb, Stores: stores, History: hist}, func() { hist.Close(); sdb.Close() }, nil
 }

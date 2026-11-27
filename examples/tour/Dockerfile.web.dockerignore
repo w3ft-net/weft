@@ -1,0 +1,12 @@
+# The context is the parent directory: keep only what the web image builds.
+*
+!warp
+!warp-lua
+!weft-core
+**/.git
+**/node_modules
+**/dist
+**/*.db
+**/*.db-*
+weft-core/.e2e
+weft-core/examples/*/.e2e

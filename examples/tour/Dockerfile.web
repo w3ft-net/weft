@@ -1,0 +1,29 @@
+# The tour's web app on a Vite dev server, proxying /api to the api. The build
+# context is the directory that holds weft-core. The shell's wasm is built from
+# core's cmd/wasm; @kevlarcon/shellcore-wasm comes from the private npm repo until
+# it is published, so the build takes the token as a secret:
+#
+#   CODEARTIFACT_AUTH_TOKEN=... docker compose build web
+
+FROM golang:1.26 AS wasm
+WORKDIR /src
+COPY warp /src/warp
+COPY warp-lua /src/warp-lua
+COPY weft-core /src/weft-core
+WORKDIR /src/weft-core
+RUN go work edit -replace github.com/graybeardcorp/warp=/src/warp -replace github.com/graybeardcorp/warp-lua=/src/warp-lua \
+ && go mod download \
+ && go run ./cmd/shapegen -spec shape/specs/default.yaml -out shape/coord_gen.go \
+ && GOOS=js GOARCH=wasm go build -o /shell.wasm ./cmd/wasm
+
+FROM node:22
+WORKDIR /app
+COPY weft-core/web /app/web
+COPY weft-core/examples/tour/web /app/examples/tour/web
+COPY --from=wasm /shell.wasm /app/web/public/shell.wasm
+# core-web is a symlink to ../../../web; it resolves inside the image too.
+WORKDIR /app/examples/tour/web
+RUN --mount=type=secret,id=codeartifact_token,env=CODEARTIFACT_AUTH_TOKEN npm ci
+ENV WEFT_API_URL=http://api:8080
+EXPOSE 5173
+CMD ["npx", "vite", "--host", "0.0.0.0"]

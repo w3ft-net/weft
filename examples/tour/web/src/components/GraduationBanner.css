@@ -1,0 +1,58 @@
+/* One-shot success notice, styled like a terminal status line. */
+.graduation-banner {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2ch;
+  padding: 3px 2ch;
+  background: rgba(95, 215, 135, 0.08);
+  border-bottom: 1px solid var(--border-bright);
+  color: var(--text-primary);
+}
+
+.graduation-banner-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.graduation-banner-title {
+  font-weight: 700;
+  color: var(--green);
+}
+
+.graduation-banner-sigil {
+  display: inline-block;
+  background: var(--green);
+  color: var(--bg-deep);
+  padding: 0 0.8ch;
+  margin-right: 1ch;
+}
+
+.graduation-banner-copy { color: var(--text-secondary); }
+
+.graduation-banner-copy a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.graduation-banner-dismiss {
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.graduation-banner-dismiss:hover:not(:disabled),
+.graduation-banner-dismiss:focus-visible {
+  background: var(--text-primary);
+  color: var(--bg-deep);
+  outline: none;
+}
+
+.graduation-banner-dismiss:disabled {
+  color: var(--text-dim);
+  cursor: default;
+}

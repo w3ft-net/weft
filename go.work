@@ -3,6 +3,7 @@ go 1.25.0
 use (
 	.
 	./examples/single-machine
+	./examples/tour
 	./ext/backends/sqlite
 	./ext/config/ssm
 	./ext/identity/basic

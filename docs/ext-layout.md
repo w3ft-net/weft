@@ -63,7 +63,7 @@ README. Each imports core and the `ext/*` it needs, and nothing else.
 
 - `single-machine`: `ext/backends/sqlite`, `ext/backends/git`, `ext/launcher/docker`, `ext/identity/basic`,
   in-process fan-out. The e2e suite runs here.
-- `tour`: single-machine plus the onboarding package, the seed and the producer.
+- `tour` (built 2026-11-27): single-machine's stack plus `tour/` (lessons, progress row, routes, graduation notice), a seed that is a client of the running api, the Loom producer, and a web app that mounts core's `web/` with the overlay as its `Extension`. It reuses single-machine's `local` and mains by `replace`; its image carries the same processes with its own api.
 - `ha-aws`: `ext/backends/postgres`, `ext/launcher/ec2`, `ext/storage/s3`, `ext/storage/lambda`,
   `ext/tailfanout/redis`, `ext/config/ssm`, cron claims.
 

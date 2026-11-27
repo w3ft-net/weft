@@ -1,0 +1,40 @@
+# loom-producer stream definitions: six streams, 3 apps x 2 envs. The tour's
+# `chart loom/error-rate` and `weft::avg` lessons read the api/prod error curve,
+# so keep it in step with the seed's preseeded error-rate history.
+streams:
+  - app: api
+    env: prod
+    log: /var/log/loom/api-prod.log
+    shape: "sine:25,50,600"
+    # 4%..10% sine over 900s: the curve the error-rate cron charts.
+    error_ratio: "sine:0.04,0.10,900"
+
+  - app: api
+    env: sand
+    log: /var/log/loom/api-sand.log
+    shape: "const:6"
+    error_ratio: "0.05"
+
+  - app: worker
+    env: prod
+    log: /var/log/loom/worker-prod.log
+    shape: "sawtooth:5,0.08,30"
+    error_ratio: "0.04"
+
+  - app: worker
+    env: sand
+    log: /var/log/loom/worker-sand.log
+    shape: "const:3"
+    error_ratio: "0.05"
+
+  - app: edge
+    env: prod
+    log: /var/log/loom/edge-prod.log
+    shape: "const:6"
+    error_ratio: "0.05"
+
+  - app: edge
+    env: sand
+    log: /var/log/loom/edge-sand.log
+    shape: "const:2"
+    error_ratio: "0.05"
