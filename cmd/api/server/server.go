@@ -152,13 +152,13 @@ func Run(fl *Flags, dep *deployment.Deployment, own *Own) {
 	// daily Stripe usage reporter).
 	ext.Serving(ctx, srv)
 
-	// Kick off the runtime-config watcher: the YAML file (or SSM, with
-	// WEFT_CONFIG_SOURCE=ssm) overridden by the environment, re-read every 60s
+	// Kick off the runtime-config watcher: the deployment's source (the YAML
+	// file by default) overridden by the environment, re-read every 60s
 	// and on SIGHUP, atomically swapping the pointer every rate-limit, body-cap
 	// and grpc-cap consumer holds. A source that cannot be read falls through to
 	// compile-time defaults. AWS_REGION, when set, is where SSM is.
 	region := os.Getenv("AWS_REGION")
-	srv.SetConfig(config.Watch(ctx, config.SourceFromEnv(region, own.ConfigKinds...), 60*time.Second))
+	srv.SetConfig(config.Watch(ctx, config.Effective(own.ConfigSource, region), 60*time.Second))
 
 	weftsdk.Infof(ctx, "weft-api listening on :%s (coordinator: %s)", *port, *coordAddr)
 	var err error

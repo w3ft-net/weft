@@ -320,7 +320,7 @@ func Run(flags *Flags, dep *deployment.Deployment, own *Own) {
 	}
 	cfgCtx, cfgCancel := context.WithCancel(context.Background())
 	defer cfgCancel()
-	cfgPtr := weftcfg.Watch(cfgCtx, weftcfg.SourceFromEnv(*awsRegion, own.ConfigKinds...), 60*time.Second)
+	cfgPtr := weftcfg.Watch(cfgCtx, weftcfg.Effective(own.ConfigSource, *awsRegion), 60*time.Second)
 	bootCfg := cfgPtr.Load()
 
 	// Post-provisioner db-dependent setup: usage metering, customer

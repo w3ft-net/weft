@@ -23,9 +23,10 @@ type Own struct {
 	// Classifier builds the LLM-based schema-field classifier (ext/llm/bedrock),
 	// or returns nil when it is not configured. Nil: the api has none.
 	Classifier func(ctx context.Context) (ingest.Classifier, error)
-	// ConfigKinds are the config sources WEFT_CONFIG_SOURCE can name beyond the
-	// file (ext/config/ssm).
-	ConfigKinds []config.Kind
+	// ConfigSource is where the runtime settings are read, given the region the
+	// deployment's cloud is in (ext/config/ssm). Nil: the YAML file at
+	// WEFT_CONFIG_FILE. The environment overrides either.
+	ConfigSource func(region string) config.Source
 	// Groups says whether a partition names a group; the routes that read or
 	// write a group's data refuse a session that acts in none. Nil: every
 	// partition does.

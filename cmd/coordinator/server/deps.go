@@ -39,9 +39,10 @@ type Own struct {
 	// --redis-addr (ext/tailfanout/redis). Nil: this build links none, and a
 	// process given an address refuses to start.
 	TailBus func(addr string, tls bool) coordinator.TailBus
-	// ConfigKinds are the config sources WEFT_CONFIG_SOURCE can name beyond the
-	// file (ext/config/ssm).
-	ConfigKinds []weftcfg.Kind
+	// ConfigSource is where the runtime settings are read, given the region the
+	// deployment's cloud is in (ext/config/ssm). Nil: the YAML file at
+	// WEFT_CONFIG_FILE. The environment overrides either.
+	ConfigSource func(region string) weftcfg.Source
 	// Orgs maps a group's org handle to the shape. Required.
 	Orgs coordinator.Orgs
 	// Backends is where the coordinator's own data lives. Required, except

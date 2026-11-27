@@ -31,12 +31,12 @@ func TestFileSource_MissingIsEmptyAndBadIsAnError(t *testing.T) {
 	}
 }
 
-func TestSourceFromEnv_EnvOverridesFile(t *testing.T) {
+func TestEffective_EnvOverridesFile(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.yaml")
 	os.WriteFile(path, []byte("RATELIMIT_LOGIN_RPM: 10\nRATELIMIT_LOGIN_BURST: 20\n"), 0o644)
 	t.Setenv("WEFT_CONFIG_FILE", path)
 	t.Setenv("RATELIMIT_LOGIN_RPM", "55")
-	r := Load(context.Background(), SourceFromEnv(""))
+	r := Load(context.Background(), Effective(nil, ""))
 	if r.LoginRPM != 55 || r.LoginBurst != 20 {
 		t.Fatalf("got LoginRPM=%d LoginBurst=%d, want the env's 55 and the file's 20", r.LoginRPM, r.LoginBurst)
 	}
@@ -70,16 +70,17 @@ func waitFor(t *testing.T, ok func() bool) {
 	t.Fatal("condition not reached")
 }
 
-func TestSourceFromEnv_NamedKinds(t *testing.T) {
-	t.Setenv("WEFT_CONFIG_SOURCE", "fake")
-	kind := Kind{Name: "fake", New: func(region string) Source { return fakeSource{"RATELIMIT_LOGIN_RPM": "42"} }}
-	if r := Load(context.Background(), SourceFromEnv("", kind)); r.LoginRPM != 42 {
-		t.Fatalf("LoginRPM = %d, want the kind's 42", r.LoginRPM)
+func TestEffective_DeploymentSourceReplacesTheFile(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.yaml")
+	os.WriteFile(path, []byte("RATELIMIT_LOGIN_RPM: 10\n"), 0o644)
+	t.Setenv("WEFT_CONFIG_FILE", path)
+	own := func(string) Source { return fakeSource{"RATELIMIT_LOGIN_RPM": "42"} }
+	if r := Load(context.Background(), Effective(own, "")); r.LoginRPM != 42 {
+		t.Fatalf("LoginRPM = %d, want the deployment's 42", r.LoginRPM)
 	}
-	// A name no kind answers to is an error on load, so the process falls back to
-	// defaults loudly rather than reading nothing silently.
-	if _, err := SourceFromEnv("").Load(context.Background()); err == nil {
-		t.Fatal("an unknown WEFT_CONFIG_SOURCE loaded without an error")
+	t.Setenv("RATELIMIT_LOGIN_RPM", "7")
+	if r := Load(context.Background(), Effective(own, "")); r.LoginRPM != 7 {
+		t.Fatalf("LoginRPM = %d, want the environment's 7", r.LoginRPM)
 	}
 }
 

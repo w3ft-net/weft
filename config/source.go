@@ -76,46 +76,23 @@ func (l Layered) Load(ctx context.Context) (map[string]string, error) {
 // DefaultFile is where the file source looks when WEFT_CONFIG_FILE is unset.
 const DefaultFile = "/etc/weft/config.yaml"
 
-// Kind is a source a deployment can offer by name, chosen with
-// WEFT_CONFIG_SOURCE. The file source is always there; an extension supplies the
-// others (ext/config/ssm).
-type Kind struct {
-	Name string
-	// New builds the source. region is where the deployment's cloud is, and may be
-	// empty to use the SDK's own resolution.
-	New func(region string) Source
-}
-
-// SourceFromEnv is the source a process runs on when its deployment names none:
-// the YAML file at WEFT_CONFIG_FILE (else DefaultFile), overridden by the
-// environment. WEFT_CONFIG_SOURCE=<name> reads the named kind instead of the file
-// (still overridden by the environment); a name no kind answers to is a mistake
-// and is reported by the returned source on every load, so it is never silently
-// read as no configuration.
-func SourceFromEnv(region string, kinds ...Kind) Source {
-	var base Source
-	switch name := os.Getenv("WEFT_CONFIG_SOURCE"); name {
-	case "", "file":
-		path := os.Getenv("WEFT_CONFIG_FILE")
-		if path == "" {
-			path = DefaultFile
-		}
-		base = FileSource{Path: path}
-	default:
-		for _, k := range kinds {
-			if k.Name == name {
-				base = k.New(region)
-			}
-		}
-		if base == nil {
-			base = unknownKind(name)
-		}
+// FileFromEnv is the YAML file at WEFT_CONFIG_FILE, else DefaultFile: the source
+// a process reads when its deployment supplies none.
+func FileFromEnv() Source {
+	path := os.Getenv("WEFT_CONFIG_FILE")
+	if path == "" {
+		path = DefaultFile
 	}
-	return Layered{base, EnvSource{}}
+	return FileSource{Path: path}
 }
 
-type unknownKind string
-
-func (u unknownKind) Load(context.Context) (map[string]string, error) {
-	return nil, fmt.Errorf("WEFT_CONFIG_SOURCE=%q: this build has no such config source", string(u))
+// Effective is the source a process runs on: the deployment's own (base, given
+// the region its cloud is in, which may be empty) or the file when it has none,
+// overridden by the environment.
+func Effective(base func(region string) Source, region string) Source {
+	var src Source = FileFromEnv()
+	if base != nil {
+		src = base(region)
+	}
+	return Layered{src, EnvSource{}}
 }

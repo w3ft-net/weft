@@ -65,15 +65,12 @@ func (s Source) Load(ctx context.Context) (map[string]string, error) {
 
 var _ config.Source = Source{}
 
-// Kind is what a process is given to let WEFT_CONFIG_SOURCE=ssm name this source:
-// the parameter is /{APP_NAME}/config/app, APP_NAME defaulting to "weft".
-var Kind = config.Kind{
-	Name: "ssm",
-	New: func(region string) config.Source {
-		app := os.Getenv("APP_NAME")
-		if app == "" {
-			app = "weft"
-		}
-		return Source{AppName: app, Region: region}
-	},
+// FromEnv is the source of the parameter /{APP_NAME}/config/app, APP_NAME
+// defaulting to "weft". It has the signature of a deployment's ConfigSource.
+func FromEnv(region string) config.Source {
+	app := os.Getenv("APP_NAME")
+	if app == "" {
+		app = "weft"
+	}
+	return Source{AppName: app, Region: region}
 }
