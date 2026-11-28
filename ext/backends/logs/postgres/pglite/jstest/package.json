@@ -1,0 +1,6 @@
+{
+  "name": "weft-pglite-test",
+  "private": true,
+  "description": "Runs the pglite driver's Go tests under node: go test -exec \"$PWD/exec.js\"",
+  "dependencies": { "@electric-sql/pglite": "0.6.1" }
+}
