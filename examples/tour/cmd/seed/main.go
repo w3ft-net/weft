@@ -7,7 +7,6 @@ import (
 	"context"
 	"flag"
 	"log"
-	"os"
 	"os/signal"
 	"syscall"
 	"time"
@@ -24,11 +23,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 	err := seed.Run(ctx, seed.Config{
-		Client: &seed.Client{
-			Base:     *api,
-			User:     os.Getenv("WEFT_BASIC_AUTH_USER"),
-			Password: os.Getenv("WEFT_BASIC_AUTH_PASSWORD"),
-		},
+		Client:    &seed.Client{Base: *api},
 		TokensOut: *tokens,
 		Wait:      *wait,
 		Logf:      log.Printf,

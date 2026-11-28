@@ -16,7 +16,7 @@ npm token as a build secret:
       --query authorizationToken --output text)
     docker compose up -d --build
 
-Open http://localhost:25173; the dev server signs in to the api for you as `tour` / `tour` (the api itself, on :28080, wants that credential). The seed needs a minute
+Open http://localhost:25173. There is no sign-in: the api runs with `WEFT_AUTH=guest`, so every visitor is the one guest, which is fine for a machine nobody else reaches and wrong for anything shared. The seed needs a minute
 or two after the first start: the producer's first lines make the three services,
 and the files the lessons read are written once they exist. `docker compose down -v`
 starts over.

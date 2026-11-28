@@ -26,8 +26,6 @@ import (
 const (
 	apiURL    = "http://localhost:28080"
 	healthURL = "http://localhost:29021/health"
-	basicUser = "tour"
-	basicPass = "tour"
 )
 
 type tourState struct {
@@ -100,20 +98,6 @@ func TestTour_SeededStackWalksToGraduation(t *testing.T) {
 	}
 }
 
-func TestTour_RefusesARequestWithoutTheCredential(t *testing.T) {
-	requireStack(t)
-	for _, path := range []string{"/api/tour", "/api/sources"} {
-		resp, err := http.Get(apiURL + path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		resp.Body.Close()
-		if resp.StatusCode != http.StatusUnauthorized {
-			t.Fatalf("GET %s without a credential = %d, want 401", path, resp.StatusCode)
-		}
-	}
-}
-
 // waitSeeded waits for the seed to finish: the producer's lines have made the
 // sources, and the seed has written the files the lessons read.
 func waitSeeded(t *testing.T) {
@@ -156,7 +140,6 @@ func waitFor(t *testing.T, d time.Duration, what string, ok func() bool) {
 func get(t *testing.T, path string) (int, string) {
 	t.Helper()
 	req, _ := http.NewRequest("GET", apiURL+path, nil)
-	req.SetBasicAuth(basicUser, basicPass)
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return 0, err.Error()
@@ -174,7 +157,6 @@ func call(t *testing.T, method, path string, body any, want int) []byte {
 		rd = bytes.NewReader(b)
 	}
 	req, _ := http.NewRequest(method, apiURL+path, rd)
-	req.SetBasicAuth(basicUser, basicPass)
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
@@ -206,7 +188,6 @@ func report(t *testing.T, line string, exit int, event string) {
 	}
 	b, _ := json.Marshal(body)
 	req, _ := http.NewRequest("POST", apiURL+"/api/shell/builtin", bytes.NewReader(b))
-	req.SetBasicAuth(basicUser, basicPass)
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
@@ -220,7 +201,6 @@ func query(t *testing.T, pipeline string) string {
 	t.Helper()
 	b, _ := json.Marshal(map[string]string{"pipeline": pipeline, "range": "1h.."})
 	req, _ := http.NewRequest("POST", apiURL+"/api/shell/exec", bytes.NewReader(b))
-	req.SetBasicAuth(basicUser, basicPass)
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {

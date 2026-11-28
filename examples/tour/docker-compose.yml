@@ -13,9 +13,9 @@ x-weft: &weft
   image: weft-tour
   pull_policy: never
 
+# No sign-in: every visitor is the one guest. A demo for a machine nobody else reaches.
 x-auth: &auth
-  WEFT_BASIC_AUTH_USER: tour
-  WEFT_BASIC_AUTH_PASSWORD: tour
+  WEFT_AUTH: guest
 
 services:
   compute:

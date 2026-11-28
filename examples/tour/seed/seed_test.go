@@ -30,10 +30,6 @@ type fakeAPI struct {
 func (f *fakeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	if u, p, ok := r.BasicAuth(); !ok || u != "weft" || p != "pw" {
-		http.Error(w, "no", 401)
-		return
-	}
 	switch r.Method + " " + r.URL.Path {
 	case "POST /api/namespaces", "PUT /api/secrets":
 	case "POST /api/tokens":
@@ -89,7 +85,7 @@ func run(t *testing.T, f *fakeAPI, tokens string) error {
 	srv := httptest.NewServer(f)
 	defer srv.Close()
 	return Run(context.Background(), Config{
-		Client:    &Client{Base: srv.URL, User: "weft", Password: "pw"},
+		Client:    &Client{Base: srv.URL},
 		TokensOut: tokens,
 		Wait:      5 * time.Second,
 		Poll:      5 * time.Millisecond,

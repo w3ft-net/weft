@@ -12,10 +12,10 @@ import (
 	"time"
 )
 
-// Client is the api's caller: one HTTP Basic credential against its base URL.
+// Client is the api's caller: its base URL; the api it seeds has no sign-in.
 type Client struct {
-	Base, User, Password string
-	HTTP                 *http.Client
+	Base string
+	HTTP *http.Client
 }
 
 func (c *Client) do(ctx context.Context, method, path string, body any, out any) (int, error) {
@@ -31,7 +31,6 @@ func (c *Client) do(ctx context.Context, method, path string, body any, out any)
 	if err != nil {
 		return 0, err
 	}
-	req.SetBasicAuth(c.User, c.Password)
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}

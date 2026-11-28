@@ -34,7 +34,7 @@ type options struct{ baseURL string }
 // only verifies sessions, does not.
 func WithBaseURL(u string) Option { return func(o *options) { o.baseURL = u } }
 
-// AuthEnv chooses the identity: "basic" (the default) or "magiclink".
+// AuthEnv chooses the identity: "basic" (the default), "magiclink", or "guest" (no credential at all: for a demo).
 const AuthEnv = "WEFT_AUTH"
 
 type authn struct {
@@ -51,6 +51,8 @@ func authnFromEnv(o *options) (authn, error) {
 			return authn{}, err
 		}
 		return authn{Authn: deployment.Authn{API: id, GRPC: id.Credential.Server()}}, nil
+	case "guest":
+		return authn{Authn: deployment.Authn{API: guest{}, GRPC: guestServer{}}}, nil
 	case "magiclink":
 		secret, err := magiclink.SecretFromEnv()
 		if err != nil {
@@ -75,7 +77,7 @@ func authnFromEnv(o *options) (authn, error) {
 			return deployment.Authn{API: id, GRPC: id.Server()}, nil
 		}}, nil
 	default:
-		return authn{}, fmt.Errorf("%s=%q: want basic or magiclink", AuthEnv, mode)
+		return authn{}, fmt.Errorf("%s=%q: want basic, magiclink or guest", AuthEnv, mode)
 	}
 }
 
