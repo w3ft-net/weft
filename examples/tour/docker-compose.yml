@@ -1,10 +1,10 @@
-# The tour: the single-machine stack (api, coordinator and compute, with shards
-# launched by the coordinator as sibling containers) plus the Loom Inc demo: a
+# The tour: api, coordinator and compute (with shards launched by the
+# coordinator as sibling containers) plus the Loom Inc demo: a
 # seed that mints the producer's tokens and writes the scripts, crons and
 # dashboard, a producer feeding six log streams, and the web app on a Vite server.
 #
 #   CODEARTIFACT_AUTH_TOKEN=... docker compose up -d --build
-#   open http://localhost:25173        (the dev server signs in as tour/tour)
+#   open http://localhost:25173        (no sign-in: everyone is the guest)
 #
 # Used by the end-to-end test (e2e/): go test -tags e2e ./e2e/ -v
 name: weft-tour

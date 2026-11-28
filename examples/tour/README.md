@@ -1,6 +1,6 @@
 # tour
 
-The single-machine stack plus a guided tour: Loom Inc, a made-up company whose
+A self-contained stack with a guided tour: Loom Inc, a made-up company whose
 logs flow through the stack, and a web overlay that walks a new user through the
 weft shell over them. The default api and web app carry none of it; this example
 adds it through the api's `Extension` and the web app's `Extension`.
@@ -37,7 +37,8 @@ each lesson's command against the seeded data.
   `/api/tour/graduation-seen`, and `/api/shell/builtin`, which the browser's shell
   posts each finished line to). The graduation notice is a core notice, so the shell
   delivers it too.
-- `cmd/api`: the single-machine api with those routes.
+- `stack/`: the deployment: SQLite for every store, git for tracked files, and a guest identity (no sign-in).
+- `cmd/{api,coordinator,shard,compute}`: the processes. The api is the stock api with the tour's routes; the others are the stock ones over `stack/`.
 - `seed/`, `cmd/seed`: a client of the running api. It mints the producer's env tokens,
   gives the three services their schema, and writes the scripts, crons, dashboard
   and notification config as files, with a history for `git log` to show.

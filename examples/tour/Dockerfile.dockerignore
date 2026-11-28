@@ -8,4 +8,4 @@
 **/*.db
 **/*.db-*
 weft-core/.e2e
-weft-core/examples/single-machine/.e2e
+weft-core/examples/tour/.e2e
