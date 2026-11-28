@@ -4,8 +4,9 @@ go 1.25.0
 
 require (
 	github.com/graybeardcorp/warp v0.6.0
-	github.com/w3ft-net/weft v0.10.0
-	github.com/w3ft-net/weft/ext/backends/sqlite v0.1.0
+	github.com/w3ft-net/weft v0.11.0
+	github.com/w3ft-net/weft/ext/backends/postgres v0.1.0
+	github.com/w3ft-net/weft/ext/backends/sqlite v0.2.0
 	github.com/w3ft-net/weft/ext/identity/basic v0.1.0
 	github.com/w3ft-net/weft/ext/identity/magiclink v0.1.0
 	github.com/w3ft-net/weft/ext/launcher/docker v0.1.0
@@ -30,6 +31,10 @@ require (
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/graybeardcorp/warp-lua v0.1.0 // indirect
 	github.com/itchyny/timefmt-go v0.1.9 // indirect
+	github.com/jackc/pgpassfile v1.0.0 // indirect
+	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
+	github.com/jackc/pgx/v5 v5.10.0 // indirect
+	github.com/jackc/puddle/v2 v2.2.2 // indirect
 	github.com/json-iterator/go v1.1.12 // indirect
 	github.com/klauspost/compress v1.18.7 // indirect
 	github.com/klauspost/cpuid/v2 v2.3.0 // indirect

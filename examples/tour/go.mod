@@ -3,9 +3,12 @@ module github.com/w3ft-net/weft/examples/tour
 go 1.25.0
 
 require (
-	github.com/w3ft-net/weft v0.10.0
+	github.com/jackc/pgx/v5 v5.13.0
+	github.com/w3ft-net/weft v0.11.0
 	github.com/w3ft-net/weft-go v0.7.0
-	github.com/w3ft-net/weft/ext/backends/sqlite v0.1.0
+	github.com/w3ft-net/weft/ext/backends/logs/postgres v0.0.0-20261128204152-e7aa8db2233b
+	github.com/w3ft-net/weft/ext/backends/sqlite v0.2.0
+	github.com/w3ft-net/weft/ext/launcher/inproc v0.0.0-20261128204152-e7aa8db2233b
 	gopkg.in/yaml.v3 v3.0.1
 )
 
@@ -22,15 +25,18 @@ require (
 	github.com/goccy/go-json v0.10.5 // indirect
 	github.com/google/flatbuffers v25.12.19+incompatible // indirect
 	github.com/graybeardcorp/warp-lua v0.1.0 // indirect
+	github.com/jackc/pgpassfile v1.0.0 // indirect
+	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
+	github.com/jackc/puddle/v2 v2.2.3 // indirect
 	github.com/klauspost/compress v1.18.7 // indirect
 	github.com/klauspost/cpuid/v2 v2.3.0 // indirect
 	github.com/pierrec/lz4/v4 v4.1.25 // indirect
 	github.com/qmuntal/stateless v1.8.0 // indirect
 	github.com/zeebo/xxh3 v1.1.0 // indirect
-	golang.org/x/mod v0.35.0 // indirect
-	golang.org/x/sync v0.20.0 // indirect
-	golang.org/x/telemetry v0.0.0-20260409153401-be6f6cb8b1fa // indirect
-	golang.org/x/tools v0.44.0 // indirect
+	golang.org/x/mod v0.38.0 // indirect
+	golang.org/x/sync v0.22.0 // indirect
+	golang.org/x/telemetry v0.0.0-20260708182218-49f421fb7959 // indirect
+	golang.org/x/tools v0.48.0 // indirect
 	golang.org/x/xerrors v0.0.0-20240903120638-7835f813f4da // indirect
 )
 
@@ -54,9 +60,9 @@ require (
 	github.com/w3ft-net/weft/ext/launcher/docker v0.1.0
 	github.com/yuin/gopher-lua v1.1.2 // indirect
 	golang.org/x/exp v0.0.0-20260218203240-3dfff04db8fa // indirect
-	golang.org/x/net v0.55.0 // indirect
-	golang.org/x/sys v0.45.0 // indirect
-	golang.org/x/text v0.37.0 // indirect
+	golang.org/x/net v0.57.0 // indirect
+	golang.org/x/sys v0.47.0 // indirect
+	golang.org/x/text v0.41.0 // indirect
 	golang.org/x/time v0.15.0 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20260526163538-3dc84a4a5aaa // indirect
 	google.golang.org/grpc v1.83.1
