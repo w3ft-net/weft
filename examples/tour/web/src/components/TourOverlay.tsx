@@ -135,10 +135,11 @@ export default function TourOverlay() {
         onClick: () => {
           advanceTour(step)
             .then(() => {
-              // Hard navigation: every cached query is re-issued after
-              // the step changes. Each step lands on the next page the
-              // tour describes; the last hands off to the shell.
-              window.location.assign(isLastPanel ? '/shell' : PANEL_STEPS[idx + 1].route)
+              // Each step lands on the next page the tour describes; the
+              // last hands off to the shell. advanceTour has already read the
+              // new step into the tour's store, so the app need not reload: a
+              // reload restarts a stack that lives in the page.
+              navigate(isLastPanel ? '/shell' : PANEL_STEPS[idx + 1].route)
             })
             .catch(e => console.error('panel-tour next:', e))
         },

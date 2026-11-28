@@ -1,0 +1,41 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>weft in a page</title>
+<body style="font:14px monospace;background:#111;color:#ddd;padding:1em">
+<pre id="log"></pre>
+<script src="dist/wasm_exec.js"></script>
+<script type="module">
+import { openDatabase } from "./pglite-proxy.js";
+const log = (m) => (document.getElementById("log").textContent += m + "\n");
+
+// Each shard gets its own in-memory database, in a worker of its own.
+globalThis.weftOpenDatabase = openDatabase;
+
+// The longest stall of the page's thread: Go, PGlite and this page share one.
+let worst = 0, last = performance.now();
+const stalls = []; // [seconds since load, ms] for each stall over 100 ms
+setInterval(() => {
+	const n = performance.now(), d = n - last - 50;
+	worst = Math.max(worst, d);
+	if (d > 100) stalls.push(`${(n / 1000).toFixed(1)}s:${Math.round(d)}ms`);
+	last = n;
+}, 50);
+
+const t0 = performance.now();
+const go = new Go();
+const { instance } = await WebAssembly.instantiate(await (await fetch("dist/stack.wasm")).arrayBuffer(), go.importObject);
+log(`wasm loaded in ${Math.round(performance.now() - t0)} ms`);
+go.run(instance);
+await weftStack.ready;
+const bootStall = Math.round(worst); worst = 0;
+log(`longest stall during boot: ${bootStall} ms`);
+log(`stack ready in ${Math.round(performance.now() - t0)} ms`);
+const res = await weftStack.fetch("/health");
+log(`GET /health -> ${res.status} ${await res.text()}`);
+worst = 0;
+const ts = performance.now();
+await weftStack.seed();
+log(`seeded in ${Math.round(performance.now() - ts)} ms; longest stall while seeding: ${Math.round(worst)} ms`);
+worst = 0;
+for (const s of [10, 30, 60]) setTimeout(() => log(`longest stall in the ${s} s after seeding (ingest + heartbeats): ${Math.round(worst)} ms; every stall over 100 ms so far: ${stalls.join(" ")}`), s * 1000);
+</script>

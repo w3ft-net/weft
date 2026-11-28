@@ -7,17 +7,11 @@ package stack
 import (
 	"database/sql"
 
-	shellcore "github.com/graybeardcorp/warp/pkg/shell"
-	"github.com/w3ft-net/weft/alerting"
 	"github.com/w3ft-net/weft/backends/history/gitrepo"
-	"github.com/w3ft-net/weft/binscript"
-	"github.com/w3ft-net/weft/cronauthor"
-	"github.com/w3ft-net/weft/dashboard"
 	"github.com/w3ft-net/weft/deployment"
+	"github.com/w3ft-net/weft/examples/tour/assemble"
 	"github.com/w3ft-net/weft/ext/backends/sqlite"
 	"github.com/w3ft-net/weft/ext/backends/sqlite/sqlitedb"
-	"github.com/w3ft-net/weft/identity/open"
-	"github.com/w3ft-net/weft/mounts"
 )
 
 // DefaultPath is the SQLite database opened when no path is given.
@@ -58,32 +52,9 @@ func Open(path string) (*Local, func(), error) {
 		sdb.Close()
 		return nil, nil, err
 	}
-	d := &deployment.Deployment{
-		Authn:  deployment.Authn{API: guest{}, GRPC: guestServer{}},
-		Access: open.Access(),
-		Backends: deployment.Backends{
-			Tokens:         stores.Tokens,
-			Sources:        stores.Sources,
-			Crons:          stores.Crons,
-			Bins:           stores.Bins,
-			Dashboards:     stores.Dashboards,
-			Notify:         stores.Notify,
-			IngestFailures: stores.Ingest,
-		},
-		Mounts: &mounts.Backends{
-			Sources:    stores.Sources,
-			BinService: binscript.Service{Bins: stores.Bins, Crons: stores.Crons, Sources: stores.Sources},
-			Notify:     stores.Notify,
-			CronAuthor: cronauthor.Service{Crons: stores.Crons, Sources: stores.Sources, Bins: stores.Bins,
-				Readers: dashboard.Readers(stores.Dashboards)},
-			Tmp:     stores.Tmp,
-			History: hist,
-			EtcExtensions: func(c mounts.Config) []shellcore.Mount {
-				return []shellcore.Mount{mounts.Dashboards(c, stores.Dashboards)}
-			},
-			CronRenamed: mounts.DashboardCronRenamed(stores.Dashboards),
-		},
-		AlertTargets: []alerting.AlertTarget{alerting.EmailTarget{SMTP: alerting.SMTPFromEnv()}},
-	}
+	d := assemble.Deployment(assemble.Stores{
+		Sources: stores.Sources, Crons: stores.Crons, Bins: stores.Bins, Tokens: stores.Tokens,
+		Dashboards: stores.Dashboards, Tmp: stores.Tmp, Ingest: stores.Ingest, Notify: stores.Notify,
+	}, hist)
 	return &Local{Deployment: d, DB: sdb, Stores: stores, History: hist}, func() { hist.Close(); sdb.Close() }, nil
 }

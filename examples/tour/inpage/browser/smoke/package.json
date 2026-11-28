@@ -1,0 +1,6 @@
+{
+  "name": "weft-inpage-smoke",
+  "private": true,
+  "description": "Boots the in-page stack under node: node smoke.js stack.wasm",
+  "dependencies": { "@electric-sql/pglite": "0.6.1" }
+}

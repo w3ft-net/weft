@@ -1,17 +1,17 @@
-package main
+package loom
 
 import (
 	"context"
 	"fmt"
+	"io"
 	"log"
 	"math/rand/v2"
-	"os"
 	"time"
 
 	weft "github.com/w3ft-net/weft-go"
 )
 
-// runChains simulates Loom's checkout flow: a user-facing request that
+// RunChains simulates Loom's checkout flow: a user-facing request that
 // genuinely hops api -> edge (payment/gateway) -> worker (async
 // fulfillment), tagged end-to-end with one shared trace ID — the
 // concrete, demoable counterpart to the ambient per-line solo trace
@@ -20,7 +20,7 @@ import (
 // (request/job_completed/etc.) so the onboarding tour's discovery
 // lesson can grep for real chains without fishing through background
 // noise.
-func runChains(ctx context.Context, env string, api, edge, worker *os.File) {
+func RunChains(ctx context.Context, env string, api, edge, worker Sink) {
 	rng := newRNG("chain@" + env)
 	for {
 		if !sleep(ctx, time.Duration(5+rng.IntN(11))*time.Second) {
@@ -38,7 +38,7 @@ func runChains(ctx context.Context, env string, api, edge, worker *os.File) {
 // write error on one hop is logged and treated as transient (the
 // caller's next chain attempt, after its own interval, gets a fresh
 // trace ID and tries again).
-func runOneChain(ctx context.Context, rng *rand.Rand, api, edge, worker *os.File) bool {
+func runOneChain(ctx context.Context, rng *rand.Rand, api, edge, worker Sink) bool {
 	traceID := weft.NewTraceID()
 	if err := writeChainLine(api, "INFO", traceID, checkoutContent(rng)); err != nil {
 		log.Printf("loom-producer: chain write %s: %v", api.Name(), err)
@@ -73,7 +73,7 @@ func sleep(ctx context.Context, d time.Duration) bool {
 	}
 }
 
-func writeChainLine(f *os.File, level, traceID, content string) error {
+func writeChainLine(f io.Writer, level, traceID, content string) error {
 	_, err := fmt.Fprintln(f, formatLine(level, traceID, content))
 	return err
 }

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 
 const advanceTour = vi.fn()
 const authStep = vi.hoisted(() => ({ current: 'dashboards' }))
@@ -12,6 +12,11 @@ vi.mock('../lib/tour', () => ({
 }))
 
 import TourOverlay from '../components/TourOverlay'
+
+// Where the router is, as text, so a test can see where the overlay sent it.
+function Here() {
+  return <div data-testid="here">{useLocation().pathname}</div>
+}
 
 describe('TourOverlay: last panel step hands off to the shell', () => {
   const loc = { reload: vi.fn(), assign: vi.fn(), pathname: '/dashboards' }
@@ -26,15 +31,18 @@ describe('TourOverlay: last panel step hands off to the shell', () => {
     vi.clearAllMocks()
   })
 
-  it('navigates to /shell after advancing, instead of reloading the current page', async () => {
+  it('navigates to /shell after advancing, without reloading the page', async () => {
     render(
       <MemoryRouter initialEntries={['/dashboards']}>
         <TourOverlay />
+        <Here />
       </MemoryRouter>,
     )
     fireEvent.click(screen.getByTestId('tour-overlay-shell-button'))
     await waitFor(() => expect(advanceTour).toHaveBeenCalledWith('dashboards'))
-    await waitFor(() => expect(loc.assign).toHaveBeenCalledWith('/shell'))
+    await waitFor(() => expect(screen.getByTestId('here').textContent).toBe('/shell'))
+    // The page stays loaded: in a stack that lives in the page, a reload restarts it.
+    expect(loc.assign).not.toHaveBeenCalled()
     expect(loc.reload).not.toHaveBeenCalled()
   })
 })
@@ -62,11 +70,12 @@ describe('TourOverlay: panel steps and the final step', () => {
 
   it('on its page, next advances and lands on the following page', async () => {
     authStep.current = 'namespaces'
-    render(<MemoryRouter initialEntries={['/namespaces']}><TourOverlay /></MemoryRouter>)
+    render(<MemoryRouter initialEntries={['/namespaces']}><TourOverlay /><Here /></MemoryRouter>)
     expect(screen.getByTestId('tour-overlay-copy').textContent).toContain('Namespaces are containers')
     fireEvent.click(screen.getByTestId('tour-overlay-next-button'))
     await waitFor(() => expect(advanceTour).toHaveBeenCalledWith('namespaces'))
-    await waitFor(() => expect(loc.assign).toHaveBeenCalledWith('/dashboards'))
+    await waitFor(() => expect(screen.getByTestId('here').textContent).toBe('/dashboards'))
+    expect(loc.assign).not.toHaveBeenCalled()
   })
 
   it('a panel page that redirects into its subtree still counts as on the page', () => {

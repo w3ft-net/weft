@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/w3ft-net/weft/examples/tour/guest"
 	"github.com/w3ft-net/weft/identity"
 )
 
@@ -22,7 +23,7 @@ func TestGuest_EveryRequestIsTheGuest(t *testing.T) {
 	}))
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest("GET", "/api/anything", nil))
-	if who != GuestUser {
-		t.Errorf("caller = %q, want %q", who, GuestUser)
+	if who != guest.User {
+		t.Errorf("caller = %q, want %q", who, guest.User)
 	}
 }

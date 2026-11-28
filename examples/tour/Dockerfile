@@ -39,6 +39,6 @@ RUN apt-get update \
 COPY --from=builder /bin/weft-shard /bin/weft-compute /bin/weft-coordinator /bin/weft-api /bin/weft-seed /bin/loom-producer /bin/weftd /usr/local/bin/
 COPY --from=builder /src/weft-core/examples/tour/deploy/entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY --from=builder /src/weft-core/examples/tour/deploy/producer-entrypoint.sh /usr/local/bin/producer-entrypoint.sh
-COPY --from=builder /src/weft-core/examples/tour/deploy/streams.yaml /etc/loom-producer/streams.yaml
+COPY --from=builder /src/weft-core/examples/tour/loom/streams.yaml /etc/loom-producer/streams.yaml
 RUN chmod +x /usr/local/bin/*.sh
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

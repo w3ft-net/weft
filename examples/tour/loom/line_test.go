@@ -1,4 +1,4 @@
-package main
+package loom
 
 import (
 	"math/rand/v2"

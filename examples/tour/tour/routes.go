@@ -16,7 +16,7 @@ import (
 // this: the open build links it only through this example's main.
 type Extension struct {
 	server.NopExtension
-	Progress *Store
+	Progress Progressor
 	Notices  notice.Store
 }
 

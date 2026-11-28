@@ -16,6 +16,9 @@ type Config struct {
 	// LOOM_PROD_TOKEN=... lines. The tokens are minted only when it is absent: a
 	// token's secret is shown once, so a re-run must not invalidate the file.
 	TokensOut string
+	// Tokens, when set, takes the minted tokens by env instead of TokensOut, for
+	// a producer in this process. It is called once per run, with fresh tokens.
+	Tokens func(map[string]string) error
 	// Wait is how long to give the producer to send its first lines and the
 	// files that read them to save. Default 10 minutes.
 	Wait time.Duration
@@ -57,12 +60,23 @@ func Run(ctx context.Context, cfg Config) error {
 }
 
 func mintTokens(ctx context.Context, cfg Config) error {
+	stamp := time.Now().UTC().Format("20060102-150405")
+	if cfg.Tokens != nil {
+		byEnv := map[string]string{}
+		for _, env := range Envs {
+			raw, err := cfg.Client.Token(ctx, Namespace, env, "loom-"+env+"-"+stamp)
+			if err != nil {
+				return fmt.Errorf("token %s: %w", env, err)
+			}
+			byEnv[env] = raw
+		}
+		return cfg.Tokens(byEnv)
+	}
 	if _, err := os.Stat(cfg.TokensOut); err == nil {
 		cfg.Logf("tokens: %s exists, not minting", cfg.TokensOut)
 		return nil
 	}
 	var b strings.Builder
-	stamp := time.Now().UTC().Format("20060102-150405")
 	for _, env := range Envs {
 		raw, err := cfg.Client.Token(ctx, Namespace, env, "loom-"+env+"-"+stamp)
 		if err != nil {

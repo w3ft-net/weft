@@ -3,6 +3,7 @@ package tour
 import (
 	"database/sql"
 	"errors"
+	"sync"
 )
 
 // Steps before and after the shell lessons. The first three are web stages tied
@@ -36,6 +37,48 @@ func Next(current string) string {
 type Progress struct {
 	Step      string
 	Dismissed bool
+}
+
+// Progressor is where the tour's progress is kept.
+type Progressor interface {
+	Get() (Progress, error)
+	// Advance moves the tour from expected to next, reporting false when it was not
+	// at expected.
+	Advance(expected, next string) (bool, error)
+	// Dismiss silences the overlays for good.
+	Dismiss() error
+}
+
+// Memory is progress kept in this process, for a stack that has no database of its
+// own to put it in.
+type Memory struct {
+	mu sync.Mutex
+	p  Progress
+}
+
+func NewMemory() *Memory { return &Memory{p: Progress{Step: prefix[0]}} }
+
+func (m *Memory) Get() (Progress, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.p, nil
+}
+
+func (m *Memory) Advance(expected, next string) (bool, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.p.Step != expected {
+		return false, nil
+	}
+	m.p.Step = next
+	return true, nil
+}
+
+func (m *Memory) Dismiss() error {
+	m.mu.Lock()
+	m.p.Dismissed = true
+	m.mu.Unlock()
+	return nil
 }
 
 // Store keeps the progress in the stack's SQLite database.

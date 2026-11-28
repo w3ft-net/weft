@@ -1,4 +1,6 @@
-package stack
+// Package guest is the identity of a stack with no sign-in: every caller is the
+// one guest. It is for a machine nobody else reaches.
+package guest
 
 import (
 	"context"
@@ -12,43 +14,42 @@ import (
 	"github.com/w3ft-net/weft/identity/open"
 )
 
-// GuestUser is who everyone is in the tour.
-const GuestUser = "guest"
+// User is who everyone is.
+const User = "guest"
 
-// guest is an identity with no credential: every caller is the one guest. The
-// tour is for a machine nobody else reaches.
-type guest struct{}
+// Identity is the api's half: an identity with no credential.
+type Identity struct{}
 
-var _ weftapi.Identity = guest{}
+var _ weftapi.Identity = Identity{}
 
-func (guest) caller() identity.Caller { return guestCaller{} }
+func (Identity) caller() identity.Caller { return guestCaller{} }
 
-func (g guest) Authenticate(next http.Handler) http.Handler {
+func (g Identity) Authenticate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		weftapi.RecordAccessIdentity(r, GuestUser)
+		weftapi.RecordAccessIdentity(r, User)
 		next.ServeHTTP(w, r.WithContext(identity.WithCaller(r.Context(), g.caller())))
 	})
 }
 
-func (guest) Protect(next http.Handler) http.Handler          { return next }
-func (guest) Entitled(context.Context, weftapi.Session) error { return nil }
-func (guest) Forward(*http.Request) map[string]string         { return nil }
-func (guest) Routes(rt *weftapi.Routes) {
+func (Identity) Protect(next http.Handler) http.Handler          { return next }
+func (Identity) Entitled(context.Context, weftapi.Session) error { return nil }
+func (Identity) Forward(*http.Request) map[string]string         { return nil }
+func (Identity) Routes(rt *weftapi.Routes) {
 	rt.Authed("GET /api/auth/me", http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]string{"id": GuestUser, "email": GuestUser, "session": "open"})
+		json.NewEncoder(w).Encode(map[string]string{"id": User, "email": User, "session": "open"})
 	}))
 }
 
 type guestCaller struct{}
 
-func (guestCaller) Principal() identity.Principal { return open.Principal{User: GuestUser} }
-func (guestCaller) UserID() string                { return GuestUser }
+func (guestCaller) Principal() identity.Principal { return open.Principal{User: User} }
+func (guestCaller) UserID() string                { return User }
 
-// guestServer is the coordinator's half: every call is the guest's.
-type guestServer struct{}
+// Server is the coordinator's half: every call is the guest's.
+type Server struct{}
 
-func (guestServer) Interceptors(skip identity.SkipMethods) ([]grpc.UnaryServerInterceptor, []grpc.StreamServerInterceptor) {
+func (Server) Interceptors(skip identity.SkipMethods) ([]grpc.UnaryServerInterceptor, []grpc.StreamServerInterceptor) {
 	unary := func(ctx context.Context, req any, info *grpc.UnaryServerInfo, h grpc.UnaryHandler) (any, error) {
 		if !skip[info.FullMethod] {
 			ctx = identity.WithCaller(ctx, guestCaller{})
