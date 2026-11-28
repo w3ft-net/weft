@@ -24,7 +24,12 @@ import (
 )
 
 // Flags are the api's command-line flags, parsed.
-type Flags = options.Flags
+type Flags struct {
+	options.Flags
+	// OpenBackend opens the stores of the backend --backend selected over
+	// --db-dsn. Nil in a build that links no backend and opens its own.
+	OpenBackend func() (*deployment.Stores, func(), error)
+}
 
 // ParseFlags starts logging, then defines and parses the api's flags, over the
 // cluster file if there is one (--config, or $WEFT_CONFIG). An empty
@@ -34,6 +39,7 @@ func ParseFlags() *Flags {
 	weftsdk.InitLogging("", os.Stderr).CaptureStdio()
 	fl := options.Define(flag.CommandLine)
 	cfgPath := cluster.DefineFlag(flag.CommandLine)
+	open := deployment.BackendFlags(flag.CommandLine)
 	flag.Parse()
 	if err := cluster.Overlay(flag.CommandLine, cluster.API, *cfgPath); err != nil {
 		log.Fatalf("api: %v", err)
@@ -41,7 +47,11 @@ func ParseFlags() *Flags {
 	if fl.DBDSN == "" {
 		fl.DBDSN = os.Getenv("DB_DSN")
 	}
-	return fl
+	out := &Flags{Flags: *fl}
+	if open != nil {
+		out.OpenBackend = func() (*deployment.Stores, func(), error) { return open(out.DBDSN) }
+	}
+	return out
 }
 
 // Run runs the HTTP api process over the deployment deps describes, which the

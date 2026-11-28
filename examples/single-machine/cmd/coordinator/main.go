@@ -12,6 +12,7 @@ import (
 	"github.com/graybeardcorp/warp/pkg/bash"
 	"github.com/w3ft-net/weft/cmd/coordinator/server"
 	"github.com/w3ft-net/weft/examples/single-machine/local"
+	_ "github.com/w3ft-net/weft/ext/backends/sqlite"
 	"github.com/w3ft-net/weft/ext/launcher/docker"
 	"github.com/w3ft-net/weft/identity"
 	"github.com/w3ft-net/weft/identity/open"
@@ -23,12 +24,15 @@ import (
 
 func main() {
 	fl := server.ParseFlags()
-	loc, closeOpen, err := local.Open(fl.DBDSN)
+	stores, closeStores, err := fl.OpenBackend()
 	if err != nil {
 		log.Fatalf("open database: %v", err)
 	}
-	defer closeOpen()
-	stores := loc.Stores
+	defer closeStores()
+	loc, err := local.Open(stores)
+	if err != nil {
+		log.Fatalf("open deployment: %v", err)
+	}
 	server.Run(fl, loc.Deployment, &server.Own{
 		Platform: func(_ context.Context, _, shardSecret string) (logdb.Platform, error) {
 			return docker.FromEnv(shardSecret), nil
@@ -44,8 +48,8 @@ func main() {
 		Commands: func(interp *bash.Interpreter, owner shape.Added, _ string, cwd func() string, _ identity.Access, _, _ time.Time) {
 			witrepo.RegisterCommand(interp, witrepo.Config{
 				Mounts:  loc.Mounts.Config(mounts.Session{Owner: owner}),
-				Source:  loc.History,
-				Journal: loc.History,
+				Source:  stores.History,
+				Journal: stores.History,
 				Cwd:     cwd,
 			})
 		},

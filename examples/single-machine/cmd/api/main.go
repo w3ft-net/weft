@@ -9,14 +9,19 @@ import (
 
 	"github.com/w3ft-net/weft/cmd/api/server"
 	"github.com/w3ft-net/weft/examples/single-machine/local"
+	_ "github.com/w3ft-net/weft/ext/backends/sqlite"
 )
 
 func main() {
 	fl := server.ParseFlags()
-	open, closeOpen, err := local.Open(fl.DBDSN, local.WithBaseURL(fl.BaseURL))
+	stores, closeStores, err := fl.OpenBackend()
 	if err != nil {
 		log.Fatalf("open database: %v", err)
 	}
-	defer closeOpen()
+	defer closeStores()
+	open, err := local.Open(stores, local.WithBaseURL(fl.BaseURL))
+	if err != nil {
+		log.Fatalf("open deployment: %v", err)
+	}
 	server.Run(fl, open.Deployment, &server.Own{})
 }

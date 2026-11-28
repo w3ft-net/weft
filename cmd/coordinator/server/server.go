@@ -112,6 +112,9 @@ func imdsInstanceID() string {
 type Flags struct {
 	options.Flags
 	logFile *weftsdk.LogFile
+	// OpenBackend opens the stores of the backend --backend selected over
+	// --db-dsn. Nil in a build that links no backend and opens its own.
+	OpenBackend func() (*deployment.Stores, func(), error)
 }
 
 // ParseFlags starts logging, then defines and parses the coordinator's flags,
@@ -122,6 +125,7 @@ func ParseFlags() *Flags {
 	logFile.CaptureStdio()
 	fl := options.Define(flag.CommandLine)
 	cfgPath := cluster.DefineFlag(flag.CommandLine)
+	open := deployment.BackendFlags(flag.CommandLine)
 	flag.Parse()
 	if err := cluster.Overlay(flag.CommandLine, cluster.Coordinator, *cfgPath); err != nil {
 		log.Fatalf("coordinator: %v", err)
@@ -129,7 +133,11 @@ func ParseFlags() *Flags {
 	if fl.DBDSN == "" {
 		fl.DBDSN = os.Getenv("DB_DSN")
 	}
-	return &Flags{Flags: *fl, logFile: logFile}
+	out := &Flags{Flags: *fl, logFile: logFile}
+	if open != nil {
+		out.OpenBackend = func() (*deployment.Stores, func(), error) { return open(out.DBDSN) }
+	}
+	return out
 }
 
 // Run runs the coordinator process over the deployment deps describes, which
