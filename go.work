@@ -5,6 +5,7 @@ use (
 	./examples/single-machine
 	./examples/tour
 	./ext/backends/logs/postgres
+	./ext/backends/postgres
 	./ext/backends/sqlite
 	./ext/config/ssm
 	./ext/identity/basic
