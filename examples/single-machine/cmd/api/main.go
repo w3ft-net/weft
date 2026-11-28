@@ -9,6 +9,7 @@ import (
 
 	"github.com/w3ft-net/weft/cmd/api/server"
 	"github.com/w3ft-net/weft/examples/single-machine/local"
+	_ "github.com/w3ft-net/weft/ext/backends/postgres"
 	_ "github.com/w3ft-net/weft/ext/backends/sqlite"
 )
 
