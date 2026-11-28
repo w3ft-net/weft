@@ -5,7 +5,6 @@ import (
 	_ "embed"
 	"fmt"
 	"io"
-	"log"
 	"math/rand/v2"
 	"sync"
 	"time"
@@ -145,7 +144,7 @@ func RunStream(ctx context.Context, app string, out Sink, shape, errShape RateSh
 			for accumulator >= 1.0 {
 				level := pickLevel(rng, ratio)
 				if _, err := fmt.Fprintln(out, LineFor(rng, app, level, weft.NewTraceID())); err != nil {
-					log.Printf("loom-producer: write %s: %v", out.Name(), err)
+					weft.Warnf(ctx, "loom-producer: write %s: %v", out.Name(), err)
 					return
 				}
 				accumulator -= 1.0

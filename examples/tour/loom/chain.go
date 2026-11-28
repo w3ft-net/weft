@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"log"
 	"math/rand/v2"
 	"time"
 
@@ -41,7 +40,7 @@ func RunChains(ctx context.Context, env string, api, edge, worker Sink) {
 func runOneChain(ctx context.Context, rng *rand.Rand, api, edge, worker Sink) bool {
 	traceID := weft.NewTraceID()
 	if err := writeChainLine(api, "INFO", traceID, checkoutContent(rng)); err != nil {
-		log.Printf("loom-producer: chain write %s: %v", api.Name(), err)
+		weft.Warnf(ctx, "loom-producer: chain write %s: %v", api.Name(), err)
 		return true
 	}
 
@@ -49,7 +48,7 @@ func runOneChain(ctx context.Context, rng *rand.Rand, api, edge, worker Sink) bo
 		return false
 	}
 	if err := writeChainLine(edge, "INFO", traceID, checkoutProcessedContent(rng)); err != nil {
-		log.Printf("loom-producer: chain write %s: %v", edge.Name(), err)
+		weft.Warnf(ctx, "loom-producer: chain write %s: %v", edge.Name(), err)
 		return true
 	}
 
@@ -58,7 +57,7 @@ func runOneChain(ctx context.Context, rng *rand.Rand, api, edge, worker Sink) bo
 	}
 	level, content := fulfillmentContent(rng)
 	if err := writeChainLine(worker, level, traceID, content); err != nil {
-		log.Printf("loom-producer: chain write %s: %v", worker.Name(), err)
+		weft.Warnf(ctx, "loom-producer: chain write %s: %v", worker.Name(), err)
 	}
 	return true
 }

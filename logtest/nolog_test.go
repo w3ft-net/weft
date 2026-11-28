@@ -3,7 +3,8 @@ package logtest
 import "testing"
 
 // The operator tools of this module that print to a terminal.
-var terminalTools = []string{"cmd/weft", "bench", "integration", "docgen", "scripts"}
+var terminalTools = []string{"cmd/weft", "bench", "integration", "docgen", "scripts",
+	"examples/tour/cmd/loom-producer", "examples/tour/cmd/seed"}
 
 // TestNoStdlibLogPrintsOutsideTerminalTools keeps trace IDs automatic in this
 // module: only the SDK (ctx-aware, through its slog handler) may write a server

@@ -17,10 +17,11 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"log"
 	"net/http"
 	"syscall/js"
 	"time"
+
+	weft "github.com/w3ft-net/weft-go"
 
 	weftapi "github.com/w3ft-net/weft/api"
 	"github.com/w3ft-net/weft/backends/mem"
@@ -69,7 +70,7 @@ func main() {
 	select {}
 }
 
-func logf(format string, args ...any) { log.Printf("seed: "+format, args...) }
+func logf(format string, args ...any) { weft.Infof(context.Background(), "seed: "+format, args...) }
 
 func newPromise(f func(resolve, reject js.Value)) js.Value {
 	var fn js.Func
