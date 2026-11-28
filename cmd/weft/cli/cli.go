@@ -98,7 +98,7 @@ func NewRoot(opts Options) (*cobra.Command, Env) {
 	})
 	root.AddCommand(
 		shCmd(env), namespaceCmd(env), sourceCmd(env), tokenCmd(env), secretCmd(env),
-		mcpCmd(env), proposeCmd(env), versionCmd(env),
+		mcpCmd(env), proposeCmd(env), adminCmd(env), versionCmd(env),
 	)
 	return root, env
 }

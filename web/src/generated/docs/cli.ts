@@ -77,6 +77,10 @@ plan.</p>
 <td>Manage the secrets <a href="/manual/alerts#slack-and-pagerduty-credentials">alert targets</a> use</td>
 </tr>
 <tr>
+<td><code>weft admin {buckets | shards | roll | roll-all | force-remove}</code></td>
+<td>Operate the shard fleet: relaunch shards onto the current binary, discard one stuck archiving. Needs a server started with <code>WEFT_ADMIN_TOKEN</code></td>
+</tr>
+<tr>
 <td><code>weft mcp</code></td>
 <td>Run an MCP server on stdio, so an LLM client such as Claude Code can read your logs and propose scripts and alerting crons</td>
 </tr>

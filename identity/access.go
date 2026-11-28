@@ -60,6 +60,7 @@ type Action string
 const (
 	ActionCreateNamespace       Action = "create-namespace"
 	ActionDeleteNamespace       Action = "delete-namespace"
+	ActionOperate               Action = "operate"                 // run the install's operator actions: roll shards, remove a stuck one
 	ActionManageNamespaceTokens Action = "manage-namespace-tokens" // tokens and sources of Resource.Namespace
 	ActionManageBin             Action = "manage-bin"              // change a /bin script; Resource.Namespace is one whose crons run it, empty for a script no cron runs
 	ActionManageEtc             Action = "manage-etc"              // write /etc

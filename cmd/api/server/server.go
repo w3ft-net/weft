@@ -3,7 +3,11 @@ package server
 import (
 	"context"
 	"flag"
+	pb "github.com/w3ft-net/weft/proto/weftpb"
 	"github.com/w3ft-net/weft/transport"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/metadata"
 	"log"
 	"net/http"
 	"os"
@@ -88,6 +92,10 @@ func Run(fl *Flags, dep *deployment.Deployment, own *Own) {
 		log.Fatalf("connect to coordinator: %v", err)
 	}
 	defer srv.Close()
+	if admin, closeAdmin := dialAdmin(fl.AdminAddr, os.Getenv("WEFT_ADMIN_TOKEN")); admin != nil {
+		defer closeAdmin()
+		srv.SetAdmin(admin)
+	}
 
 	srv.SetAccess(dep.Access)
 	if own.Groups != nil {
@@ -181,4 +189,22 @@ func Run(fl *Flags, dep *deployment.Deployment, own *Own) {
 	if err != nil {
 		log.Fatal(err)
 	}
+}
+
+// dialAdmin is the coordinator's operator surface at addr, carrying token as
+// its bearer. With no token the routes that use it are not served, as the
+// coordinator does not serve it either.
+func dialAdmin(addr, token string) (pb.WeftAdminClient, func()) {
+	if token == "" || addr == "" {
+		return nil, nil
+	}
+	conn, err := grpc.NewClient(addr,
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithUnaryInterceptor(func(ctx context.Context, method string, req, reply any, cc *grpc.ClientConn, invoker grpc.UnaryInvoker, opts ...grpc.CallOption) error {
+			return invoker(metadata.AppendToOutgoingContext(ctx, "authorization", "Bearer "+token), method, req, reply, cc, opts...)
+		}))
+	if err != nil {
+		log.Fatalf("admin client for %s: %v", addr, err)
+	}
+	return pb.NewWeftAdminClient(conn), func() { conn.Close() }
 }

@@ -74,6 +74,8 @@ type Server struct {
 	// Coordinator gRPC client (connected lazily via Connect).
 	coordConn   *grpc.ClientConn
 	coordClient pb.WeftCoordinatorClient
+	// admin is the coordinator's operator surface; nil serves no /api/admin routes.
+	admin pb.WeftAdminClient
 
 	// extend adds a deployment's own routes to the mux; see Extend.
 	extend []func(*Routes)
@@ -355,6 +357,7 @@ func (s *Server) Handler() http.Handler {
 	auth.Handle("GET /api/secrets", protected(s.handleSecretList))
 	auth.Handle("PUT /api/secrets", protected(s.handleSecretSave))
 	auth.Handle("DELETE /api/secrets/{name}", protected(s.handleSecretDelete))
+	s.mountAdmin(auth, protected)
 	auth.HandleFunc("GET /api/namespaces", s.handleListNamespaces)
 	auth.Handle("POST /api/namespaces", protected(s.handleCreateNamespace))
 	auth.Handle("DELETE /api/namespaces/{name}", protected(s.handleDeleteNamespace))
@@ -416,6 +419,7 @@ func (s *Server) Handler() http.Handler {
 		"/api/secrets/",
 		"/api/namespaces",
 		"/api/namespaces/",
+		"/api/admin/",
 		"/api/fs/",
 		"/api/ingestion-status",
 	}

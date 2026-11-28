@@ -49,7 +49,7 @@ func (Authorizer) Authorize(_ context.Context, _ identity.Principal, act identit
 	switch act {
 	case identity.ActionCreateNamespace, identity.ActionDeleteNamespace, identity.ActionManageNamespaceTokens,
 		identity.ActionManageBin, identity.ActionManageEtc, identity.ActionManageCron,
-		identity.ActionPublishOrgWide, identity.ActionGrantNamespaceRead:
+		identity.ActionPublishOrgWide, identity.ActionGrantNamespaceRead, identity.ActionOperate:
 		return nil
 	}
 	return identity.Denied("not available")

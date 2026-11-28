@@ -1,3 +1,5 @@
+  -admin-addr string
+    	coordinator WeftAdmin gRPC address (its --admin-port, localhost-only); serves /api/admin only when WEFT_ADMIN_TOKEN is set (default "127.0.0.1:9022")
   -api-base-url string
     	required: the api's own external origin, e.g. https://api.weft.example.com (ingest URLs shown to users)
   -base-url string
