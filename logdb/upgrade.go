@@ -101,8 +101,7 @@ func (p grpcPauser) Resume(ctx context.Context, addr string) error {
 }
 
 func (p grpcPauser) with(addr string, call func(pb.ShardQueryClient) error) error {
-	conn, err := grpc.NewClient(addr,
-		transport.DialOption(),
+	conn, err := transport.NewClient(addr,
 		grpc.WithChainUnaryInterceptor(weftsdk.GRPC.UnaryClientInterceptor(), grpctoken.ClientTokenUnaryInterceptor(p.shardSecret)),
 	)
 	if err != nil {

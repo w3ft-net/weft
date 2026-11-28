@@ -12,7 +12,6 @@ import (
 	"os"
 	"os/signal"
 	"runtime"
-	"syscall"
 
 	"time"
 
@@ -516,10 +515,10 @@ func Run(flags *Flags, dep *deployment.Deployment, own *Own) {
 	// coverage counters on `docker compose down` — SIGKILL skips the
 	// flush; a SIGTERM→GracefulStop→main-return sequence does not.
 	sigs := make(chan os.Signal, 1)
-	signal.Notify(sigs, syscall.SIGINT, syscall.SIGTERM, syscall.SIGUSR1)
+	signal.Notify(sigs, stopSignals...)
 	go func() {
 		for s := range sigs {
-			if s == syscall.SIGUSR1 {
+			if isDumpSignal(s) {
 				// Non-destructive full goroutine dump to a file (the
 				// process keeps running). Grows the buffer until the whole
 				// dump fits, then writes it where `kevcons ssh` can cat it.

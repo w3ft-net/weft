@@ -203,6 +203,7 @@ func (s *Server) Configure(ctx context.Context, req *pb.ConfigureRequest) (*pb.C
 		s.shard = ds
 		s.id = req.ShardId
 		s.apps = req.Services
+		s.heartbeatToken = req.HeartbeatToken
 		return &pb.ConfigureResponse{}, nil
 	}
 

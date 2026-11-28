@@ -100,11 +100,17 @@ func ServerOptions() []grpc.ServerOption {
 	return nil
 }
 
-// DialOption is the transport credentials every gRPC dial uses: TLS against the
-// configured CA, or plaintext.
-func DialOption() grpc.DialOption {
+// NewClient is grpc.NewClient for every dial a weft process makes: it adds the
+// transport credentials, TLS against the configured CA or plaintext, and, in a
+// process that runs on a Network, the way to reach it.
+func NewClient(target string, opts ...grpc.DialOption) (*grpc.ClientConn, error) {
+	creds := grpc.WithTransportCredentials(insecure.NewCredentials())
 	if l := current.Load(); l != nil && l.client != nil {
-		return grpc.WithTransportCredentials(l.client)
+		creds = grpc.WithTransportCredentials(l.client)
 	}
-	return grpc.WithTransportCredentials(insecure.NewCredentials())
+	all := []grpc.DialOption{creds}
+	if n := inProcess.Load(); n != nil {
+		all = append(all, grpc.WithContextDialer(n.Dial), grpc.WithResolvers(asIs{}))
+	}
+	return grpc.NewClient(target, append(all, opts...)...)
 }

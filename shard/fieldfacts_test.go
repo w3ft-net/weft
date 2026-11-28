@@ -303,10 +303,13 @@ func TestFieldClassifier_TracksAtMostFactMaxJQKeys(t *testing.T) {
 	}
 }
 
-// Ingest is the only writer of row values, so it is the only place the
-// classifier sees them. This fails if another path starts writing fields or
-// payload, which would make every fact a guess about rows it never saw.
+// A store's ingest is the only writer of row values, so it is the only place
+// the classifier sees them. This fails if another path starts writing fields or
+// payload, which would make every fact a guess about rows it never saw. A store
+// other than DuckDBShard may write them if what it writes it also feeds the
+// classifier (Observe).
 func TestIngestIsTheOnlyWriterOfRowValues(t *testing.T) {
+	feedsClassifier := regexp.MustCompile(`\.Observe\(`)
 	writers := regexp.MustCompile("(?is)INSERT\\s+INTO\\s+logs|UPDATE\\s+logs\\s+SET[^`\"]*\\b(fields|payload)\\b|NewAppender\\w*\\([^)]*\"logs\"")
 	err := filepath.WalkDir("..", func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -322,8 +325,8 @@ func TestIngestIsTheOnlyWriterOfRowValues(t *testing.T) {
 		if err != nil {
 			return err
 		}
-		if loc := writers.FindIndex(b); loc != nil && filepath.Clean(path) != filepath.Join("shard.go") {
-			t.Errorf("%s writes to logs outside DuckDBShard.Ingest: %q", path, fmt.Sprint(string(b[loc[0]:loc[1]])))
+		if loc := writers.FindIndex(b); loc != nil && filepath.Clean(path) != filepath.Join("shard.go") && !feedsClassifier.Match(b) {
+			t.Errorf("%s writes to logs without feeding the field classifier: %q", path, fmt.Sprint(string(b[loc[0]:loc[1]])))
 		}
 		return nil
 	})

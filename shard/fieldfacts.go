@@ -238,7 +238,7 @@ func (c *FieldClassifier) classify(partition []any, text string, r *pb.LogRow) {
 		partition = []any{r.CustomerId}
 		text = partitionText(partition)
 	}
-	c.classifyRow(sourceKey{text, r.Namespace, r.Service, kind, r.Env}, partition, awkFields(r.Raw), r.PayloadJson)
+	c.classifyRow(sourceKey{text, r.Namespace, r.Service, kind, r.Env}, partition, AwkFields(r.Raw), r.PayloadJson)
 }
 
 // awkLocators names the first fields without building a string per row.

@@ -23,8 +23,7 @@ type Client struct {
 
 // NewClient connects to a remote compute worker.
 func NewClient(addr string) (*Client, error) {
-	conn, err := grpc.NewClient(addr,
-		transport.DialOption(),
+	conn, err := transport.NewClient(addr,
 		grpc.WithChainUnaryInterceptor(weftsdk.GRPC.UnaryClientInterceptor()),
 		grpc.WithChainStreamInterceptor(weftsdk.GRPC.StreamClientInterceptor()))
 	if err != nil {

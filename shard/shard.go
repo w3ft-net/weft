@@ -509,12 +509,12 @@ func logColumns(l shape.Layout) []string {
 	return cols
 }
 
-// awkFields splits a line into the fields column the way awk's default
+// AwkFields splits a line into the fields column the way awk's default
 // field separator splits $0, so the planner can lower awk's $N to
 // fields[N]: on runs of spaces, tabs, newlines and carriage returns, as
 // the awk compute runs (warp's) does. Rows ingested before this held a
 // schema-dependent split; queries over them may disagree with awk.
-func awkFields(raw string) []string {
+func AwkFields(raw string) []string {
 	return strings.FieldsFunc(raw, func(r rune) bool {
 		return r == ' ' || r == '\t' || r == '\n' || r == '\r'
 	})
@@ -670,7 +670,7 @@ func appendRows(dc driver.Conn, table string, layout shape.Layout, partition []a
 		}
 		base := [...]driver.Value{
 			r.Raw,
-			awkFields(r.Raw),
+			AwkFields(r.Raw),
 			time.Unix(0, r.TsUnixNs),
 			r.Level,
 			r.Namespace,

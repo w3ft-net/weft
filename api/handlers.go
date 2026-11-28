@@ -271,8 +271,7 @@ func (s *Server) authorize(ctx context.Context, session Session, act identity.Ac
 // called once before serving requests. The caller is responsible for calling
 // Close when done.
 func (s *Server) Connect() error {
-	conn, err := grpc.NewClient(s.coordAddr,
-		transport.DialOption(),
+	conn, err := transport.NewClient(s.coordAddr,
 		grpc.WithChainUnaryInterceptor(weftsdk.GRPC.UnaryClientInterceptor()),
 		grpc.WithChainStreamInterceptor(weftsdk.GRPC.StreamClientInterceptor()))
 	if err != nil {

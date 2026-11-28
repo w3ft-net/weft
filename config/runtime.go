@@ -16,7 +16,6 @@ import (
 	"strconv"
 	"strings"
 	"sync/atomic"
-	"syscall"
 	"time"
 
 	weftsdk "github.com/w3ft-net/weft-go"
@@ -250,7 +249,9 @@ func Watch(ctx context.Context, src Source, interval time.Duration) *atomic.Poin
 	ptr := new(atomic.Pointer[Runtime])
 	ptr.Store(Load(ctx, src))
 	hup := make(chan os.Signal, 1)
-	signal.Notify(hup, syscall.SIGHUP)
+	if len(reloadSignals) > 0 { // Notify with none would relay every signal
+		signal.Notify(hup, reloadSignals...)
+	}
 	go func() {
 		defer signal.Stop(hup)
 		t := time.NewTicker(interval)

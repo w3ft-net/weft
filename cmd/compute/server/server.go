@@ -5,7 +5,6 @@ import (
 	"flag"
 	"fmt"
 	"log"
-	"net"
 	"os"
 	"os/signal"
 	"syscall"
@@ -33,6 +32,19 @@ type Options struct {
 	// -archive-reader of its own, when no -archive-reader-default names one. Empty:
 	// there is none, and a process given no reader refuses to start.
 	DefaultReader string
+}
+
+// NewServer is the compute process's gRPC server, ready to Serve. It reads
+// nothing from flags or the environment: archives routes the archived reads, and
+// shardSecret is the bearer token the shards it dials expect.
+func NewServer(archives *archive.Router, shardSecret string) *grpc.Server {
+	engine := &compute.Engine{Archive: archives, ShardSecret: shardSecret}
+	srv := grpc.NewServer(append(transport.ServerOptions(),
+		grpc.ChainUnaryInterceptor(weftsdk.GRPC.UnaryServerInterceptor()),
+		grpc.ChainStreamInterceptor(weftsdk.GRPC.StreamServerInterceptor()),
+	)...)
+	pb.RegisterWeftComputeServer(srv, computesvc.NewServer(engine))
+	return srv
 }
 
 // Run is the compute process. It returns only when the process is to exit.
@@ -81,14 +93,9 @@ func Run(opts Options) {
 	if err != nil {
 		log.Fatalf("compute: archive readers: %v (give -archive-reader-default NAME, or -archive-reader FORMAT=NAME)", err)
 	}
-	engine := &compute.Engine{Archive: archives, ShardSecret: shardSecret}
-	srv := grpc.NewServer(append(transport.ServerOptions(),
-		grpc.ChainUnaryInterceptor(weftsdk.GRPC.UnaryServerInterceptor()),
-		grpc.ChainStreamInterceptor(weftsdk.GRPC.StreamServerInterceptor()),
-	)...)
-	pb.RegisterWeftComputeServer(srv, computesvc.NewServer(engine))
+	srv := NewServer(archives, shardSecret)
 
-	lis, err := net.Listen("tcp", fmt.Sprintf(":%d", *port))
+	lis, err := transport.Listen(fmt.Sprintf(":%d", *port))
 	if err != nil {
 		log.Fatalf("listen: %v", err)
 	}

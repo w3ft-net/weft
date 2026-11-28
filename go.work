@@ -4,12 +4,14 @@ use (
 	.
 	./examples/single-machine
 	./examples/tour
+	./ext/backends/logs/postgres
 	./ext/backends/sqlite
 	./ext/config/ssm
 	./ext/identity/basic
 	./ext/identity/magiclink
 	./ext/launcher/docker
 	./ext/launcher/ec2
+	./ext/launcher/inproc
 	./ext/llm/bedrock
 	./ext/storage/lambda
 	./ext/storage/s3

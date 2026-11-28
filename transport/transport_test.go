@@ -62,7 +62,7 @@ func serve(t *testing.T) string {
 }
 
 func check(addr string) error {
-	conn, err := grpc.NewClient(addr, DialOption())
+	conn, err := NewClient(addr)
 	if err != nil {
 		return err
 	}

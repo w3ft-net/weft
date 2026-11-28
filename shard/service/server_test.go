@@ -144,3 +144,17 @@ func TestConfigure_IdempotentForSameID(t *testing.T) {
 		t.Fatalf("re-Configure with the same id must succeed (idempotent); got %v", err)
 	}
 }
+
+// A shard with no data directory (in-process, as in a browser) is christened
+// the same: its heartbeats must carry the token Configure gave it, not the
+// fleet secret an unconfigured shard presents.
+func TestConfigure_WithoutADataDirKeepsTheHeartbeatToken(t *testing.T) {
+	srv := NewBlankServer("", "")
+	req := &pb.ConfigureRequest{ShardId: "shard-1", Services: []string{"weft"}, HeartbeatToken: "shard-1-token"}
+	if _, err := srv.Configure(context.Background(), req); err != nil {
+		t.Fatalf("Configure: %v", err)
+	}
+	if got := srv.HeartbeatToken(); got != "shard-1-token" {
+		t.Errorf("HeartbeatToken = %q, want the one Configure was given", got)
+	}
+}

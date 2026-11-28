@@ -33,8 +33,8 @@ func TestAwkFields_MatchesAwk(t *testing.T) {
 		if out.Len() == 0 {
 			want = nil
 		}
-		if got := awkFields(line); !slices.Equal(got, want) {
-			t.Errorf("awkFields(%q) = %q, awk splits it into %q", line, got, want)
+		if got := AwkFields(line); !slices.Equal(got, want) {
+			t.Errorf("AwkFields(%q) = %q, awk splits it into %q", line, got, want)
 		}
 	}
 }

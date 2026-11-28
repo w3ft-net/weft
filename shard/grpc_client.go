@@ -83,9 +83,8 @@ type GRPCShard struct {
 func NewGRPCShard(id, addr, token string) (*GRPCShard, error) {
 	res := manual.NewBuilderWithScheme("weft-shard")
 	res.InitialState(resolver.State{Addresses: []resolver.Address{{Addr: addr}}})
-	conn, err := grpc.NewClient(res.Scheme()+":///"+id,
+	conn, err := transport.NewClient(res.Scheme()+":///"+id,
 		grpc.WithResolvers(res),
-		transport.DialOption(),
 		grpc.WithChainUnaryInterceptor(weftsdk.GRPC.UnaryClientInterceptor(), grpctoken.ClientTokenUnaryInterceptor(token)),
 		grpc.WithChainStreamInterceptor(weftsdk.GRPC.StreamClientInterceptor(), grpctoken.ClientTokenStreamInterceptor(token)),
 	)

@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"github.com/w3ft-net/weft/transport"
 	"log"
-	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -18,15 +17,11 @@ import (
 	"github.com/w3ft-net/weft/backends/logs/live"
 	"github.com/w3ft-net/weft/cluster"
 
-	"google.golang.org/grpc"
-
 	weftsdk "github.com/w3ft-net/weft-go"
 
 	weftcfg "github.com/w3ft-net/weft/config"
-	"github.com/w3ft-net/weft/grpctoken"
-	pb "github.com/w3ft-net/weft/proto/weftpb"
 	"github.com/w3ft-net/weft/shard"
-	"github.com/w3ft-net/weft/shard/heartbeat"
+	"github.com/w3ft-net/weft/shard/node"
 	shardsvc "github.com/w3ft-net/weft/shard/service"
 )
 
@@ -157,16 +152,11 @@ func Run(opts Options) {
 	srv.CfgPtr = cfgPtr
 	bootCfg := cfgPtr.Load()
 
-	lis, err := net.Listen("tcp", fmt.Sprintf(":%d", *grpcPort))
+	lis, err := transport.Listen(fmt.Sprintf(":%d", *grpcPort))
 	if err != nil {
 		log.Fatalf("listen grpc: %v", err)
 	}
-	gs := grpc.NewServer(append(transport.ServerOptions(),
-		grpc.MaxRecvMsgSize(bootCfg.GRPCMaxRecvBytes),
-		grpc.ChainUnaryInterceptor(weftsdk.GRPC.UnaryServerInterceptor(), grpctoken.SharedTokenUnaryServerInterceptor(shardSecret), srv.UnaryInterceptor()),
-		grpc.ChainStreamInterceptor(weftsdk.GRPC.StreamServerInterceptor(), grpctoken.SharedTokenStreamServerInterceptor(shardSecret), srv.StreamInterceptor()),
-	)...)
-	pb.RegisterShardQueryServer(gs, srv)
+	gs := node.NewGRPCServer(srv, shardSecret, bootCfg.GRPCMaxRecvBytes)
 
 	go func() {
 		weftsdk.Infof(context.Background(), "shard gRPC listening on :%d", *grpcPort)
@@ -177,7 +167,13 @@ func Run(opts Options) {
 
 	// Heartbeat goroutine.
 	if *coordAddr != "" {
-		go runHeartbeat(*coordAddr, *grpcPort, *hbInterval, srv, shardSecret)
+		go func() {
+			// The address and instance id come from IMDS, which can take a moment.
+			node.Heartbeat(context.Background(), node.Beat{
+				CoordAddr: *coordAddr, Addr: fmt.Sprintf("%s:%d", getPrivateIP(), *grpcPort),
+				InstanceID: getInstanceID(), BinarySHA: GitSHA, Interval: *hbInterval, Secret: shardSecret,
+			}, srv)
+		}()
 	}
 
 	wc, _ := weftsdk.New()
@@ -320,38 +316,6 @@ func volumeUsage(path string) (total, available uint64, err error) {
 	}
 	bs := uint64(st.Bsize)
 	return st.Blocks * bs, st.Bavail * bs, nil
-}
-
-// runHeartbeat connects to the coordinator and sends a heartbeat every
-// hbInterval. Pulls the shard id on each tick so post-Configure the
-// heartbeat stream starts carrying the real identity rather than the
-// empty-string unclaimed signal.
-func runHeartbeat(coordAddr string, grpcPort int, hbInterval time.Duration, srv *shardsvc.Server, shardSecret string) {
-	myIP := getPrivateIP()
-	myAddr := fmt.Sprintf("%s:%d", myIP, grpcPort)
-	myInstanceID := getInstanceID()
-
-	conn, err := grpc.NewClient(coordAddr, transport.DialOption())
-	if err != nil {
-		weftsdk.Infof(context.Background(), "heartbeat: connect to coordinator: %v", err)
-		return
-	}
-	client := pb.NewWeftCoordinatorClient(conn)
-
-	// Retry initial heartbeat with backoff so we survive starting
-	// simultaneously with the coordinator.
-	for i := 0; i < 10; i++ {
-		if heartbeat.Send(client, myAddr, myInstanceID, GitSHA, srv, shardSecret) {
-			break
-		}
-		time.Sleep(time.Duration(i+1) * time.Second)
-	}
-
-	ticker := time.NewTicker(hbInterval)
-	defer ticker.Stop()
-	for range ticker.C {
-		heartbeat.Send(client, myAddr, myInstanceID, GitSHA, srv, shardSecret)
-	}
 }
 
 // getInstanceID returns the shard's instance id, the key the coordinator
