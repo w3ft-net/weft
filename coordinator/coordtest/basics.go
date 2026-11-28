@@ -42,7 +42,7 @@ func Basics(t *testing.T, newSubject func(t *testing.T) Subject) {
 				t.Errorf("cat /bin/greet still uses the default Command SGR (bold white)\ngot: %q", out)
 			}
 		}},
-		// The clipboard deep link and the web shell's range chip send
+		// The web shell's range chip sends
 		// `range <spec>; <command>`: the range must apply and the command run.
 		{"RangeThenCommand", func(t *testing.T, f *queryFixture) {
 			d := f.exec(t, "range 2026-10-11T04:51:39Z..2026-10-12T04:51:39Z; echo ran", coordinator.TimeRange{Start: time.Unix(0, 0), End: time.Now().Add(time.Hour)})

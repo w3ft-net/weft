@@ -23,7 +23,6 @@ shell:
 - `man` — list the manual topics (`man git`, `man crons`, `man metavars`, ...)
 - `man alert` — alert grammar and options
 - `man chart` — render a cron or pipeline as an in-terminal chart
-- `man clipboard` — share a /bin script via a short link
 - `man dashboard` — dashboard YAML grammar and tile kinds
 - `man explain` — how much of a pipeline is optimized, and what would speed it up
 - `man range` — show or set the query time window

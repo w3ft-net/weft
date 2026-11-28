@@ -74,7 +74,6 @@ Where a command can write depends on the directory. `/log` is read-only. `/tmp` 
 | `alert` | Fire a notification from a pipeline's final number. | [alert](../shell/man-alert.md), [notifications](../manual/alerts.md) |
 | `weft::latest`, `weft::avg`, `weft::max`, ... | Read and reason about your own cron history from inside a pipeline. | [weft::\*](../manual/crons.md) |
 | `dashboard` | Open a dashboard; the YAML grammar and tile kinds. | [dashboard](../shell/man-dashboard.md) |
-| `clipboard` | Copy a short, shareable link to a `/bin` script. | `man clipboard` |
 
 See `man less` for paging.
 

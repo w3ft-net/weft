@@ -264,11 +264,6 @@ which accepts options and ignores them.</p>
 <td>Open a dashboard; the YAML grammar and tile kinds.</td>
 <td>dashboard</td>
 </tr>
-<tr>
-<td><code>clipboard</code></td>
-<td>Copy a short, shareable link to a <code>/bin</code> script.</td>
-<td><code>man clipboard</code></td>
-</tr>
 </tbody>
 </table>
 <p>See <code>man less</code> for paging.</p>

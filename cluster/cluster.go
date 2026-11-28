@@ -39,12 +39,11 @@ const (
 type Config struct {
 	// Region is the AWS region every server runs in.
 	Region string `yaml:"region"`
-	// BaseURL is the origin the api builds magic links on and the coordinator
-	// builds share links on.
+	// BaseURL is the origin the api builds magic links on.
 	BaseURL string `yaml:"base_url"`
 	// APIBaseURL is the api's own external origin.
 	APIBaseURL string `yaml:"api_base_url"`
-	Redis   struct {
+	Redis      struct {
 		Addr string `yaml:"addr"`
 		TLS  bool   `yaml:"tls"`
 	} `yaml:"redis"`
@@ -120,7 +119,6 @@ func (c *Config) Flags(server string) map[string]string {
 			set("compute", c.Compute.Host+":"+compute)
 		}
 		set("region", c.Region)
-		set("share-url-base", c.BaseURL)
 		redis()
 	case Compute:
 		set("port", compute)

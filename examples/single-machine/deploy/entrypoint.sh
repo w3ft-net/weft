@@ -11,7 +11,6 @@ case "$ROLE" in
     [ -n "${COORDINATOR_LOCAL_ADDR:-}" ] && ARGS+=(--local-addr="$COORDINATOR_LOCAL_ADDR")
     [ -n "${DB_DSN:-}" ]                 && ARGS+=(--db-dsn="$DB_DSN")
     [ -n "${COMPUTE_ADDR:-}" ]           && ARGS+=(--compute="$COMPUTE_ADDR")
-    [ -n "${SHARE_URL_BASE:-}" ]         && ARGS+=(--share-url-base="$SHARE_URL_BASE")
     exec weft-coordinator "${ARGS[@]}"
     ;;
 

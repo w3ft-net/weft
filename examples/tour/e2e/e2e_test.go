@@ -74,7 +74,7 @@ func TestTour_SeededStackWalksToGraduation(t *testing.T) {
 		}
 		// The lesson's command must work against the seeded data, not just match.
 		if !strings.HasPrefix(line, "vim ") && !strings.Contains(line, "tail -f") && st.Step != "shell-trace" &&
-			!strings.HasPrefix(line, "clipboard") && !strings.HasPrefix(line, "dashboard") && !strings.Contains(line, "chart") {
+			!strings.HasPrefix(line, "dashboard") && !strings.Contains(line, "chart") {
 			if out := query(t, line); !strings.HasPrefix(out, "200") {
 				t.Fatalf("lesson %s: %q failed: %s", st.Step, line, out)
 			}

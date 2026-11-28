@@ -33,9 +33,6 @@ function AppRoutes() {
       <Route path="/shell" element={
         <ProtectedRoute><Shell /></ProtectedRoute>
       } />
-      <Route path="/s/:slug" element={
-        <ProtectedRoute><Shell /></ProtectedRoute>
-      } />
       <Route path="/panes" element={
         <ProtectedRoute><Panes /></ProtectedRoute>
       } />

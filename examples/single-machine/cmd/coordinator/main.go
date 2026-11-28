@@ -41,7 +41,7 @@ func main() {
 			Services:     stores.Sources,
 			DeadLetters:  stores.DLQ,
 		},
-		Commands: func(interp *bash.Interpreter, owner shape.Added, _ string, cwd func() string, _ identity.Access, _ string, _, _ time.Time) {
+		Commands: func(interp *bash.Interpreter, owner shape.Added, _ string, cwd func() string, _ identity.Access, _, _ time.Time) {
 			witrepo.RegisterCommand(interp, witrepo.Config{
 				Mounts:  loc.Mounts.Config(mounts.Session{Owner: owner}),
 				Source:  loc.History,

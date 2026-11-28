@@ -39,7 +39,7 @@ func TestFlags_EveryServerGetsTheFactsItUses(t *testing.T) {
 	}
 	want := map[string]map[string]string{
 		API:         {"coordinator": "localhost:9125", "base-url": "https://weft.example.com", "redis-addr": "cache:6379", "redis-tls": "true"},
-		Coordinator: {"local-addr": "127.0.0.1:9125", "internal-addr": ":9126", "compute": "compute.internal:9110", "region": "eu-west-1", "share-url-base": "https://weft.example.com", "redis-addr": "cache:6379", "redis-tls": "true"},
+		Coordinator: {"local-addr": "127.0.0.1:9125", "internal-addr": ":9126", "compute": "compute.internal:9110", "region": "eu-west-1", "redis-addr": "cache:6379", "redis-tls": "true"},
 		Compute:     {"port": "9110"},
 		Shard:       {"coordinator-addr": "coord.internal:9126"},
 	}

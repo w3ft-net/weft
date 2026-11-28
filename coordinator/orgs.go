@@ -19,11 +19,10 @@ type Orgs interface {
 }
 
 // CommandsFunc registers the shell commands a deployment adds to a query's
-// interpreter (hosted: `git` over its version rows, and `clipboard`): the
-// group and user the query runs as, the interpreter's working directory, the
-// access its mounts act under, the base URL of share links and the query's
-// window.
-type CommandsFunc func(interp *bash.Interpreter, owner shape.Added, userID string, cwd func() string, t identity.Access, shareBase string, start, end time.Time)
+// interpreter (hosted: `git` over its version rows): the group and user the query runs
+// as, the interpreter's working directory, the access its mounts act under and
+// the query's window.
+type CommandsFunc func(interp *bash.Interpreter, owner shape.Added, userID string, cwd func() string, t identity.Access, start, end time.Time)
 
 // Mapper is the coordinator's Orgs.
 func (c *Coordinator) Mapper() Orgs { return c.Orgs }

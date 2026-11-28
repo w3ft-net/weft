@@ -143,9 +143,6 @@ func Run(flags *Flags, dep *deployment.Deployment, own *Own) {
 	if err := fl.TLS.Apply(); err != nil {
 		log.Fatalf("coordinator: %v", err)
 	}
-	if fl.ShareURLBase == "" {
-		log.Fatalf("coordinator: --share-url-base is required: the origin clipboard short links are built on")
-	}
 	if err := validate(dep, own); err != nil {
 		log.Fatalf("coordinator: %v", err)
 	}
@@ -153,7 +150,7 @@ func Run(flags *Flags, dep *deployment.Deployment, own *Own) {
 	port, healthPort, localAddr, internalAddr := &fl.Port, &fl.HealthPort, &fl.LocalAddr, &fl.InternalAddr
 	adminPort, debugPort, computeAddr := &fl.AdminPort, &fl.DebugPort, &fl.ComputeAddr
 	redisAddr, redisTLS, awsRegion := &fl.RedisAddr, &fl.RedisTLS, &fl.AWSRegion
-	shareURLBase, customer, queryLogPath := &fl.ShareURLBase, &fl.Customer, &fl.QueryLogPath
+	customer, queryLogPath := &fl.Customer, &fl.QueryLogPath
 
 	// Route the query-audit stream to its own file so substring monitors
 	// watching weft/coordinator can't self-trigger on the audit probe.
@@ -239,7 +236,6 @@ func Run(flags *Flags, dep *deployment.Deployment, own *Own) {
 		Usage:             coordinator.NewCustomerUsageStats(),
 		LambdaFunctionURL: os.Getenv("LAMBDA_FUNCTION_URL"),
 		TailBus:           tailBus,
-		ShareURLBase:      *shareURLBase,
 	})
 	coord := coordinator.NewCoordinator(coordCfg)
 
