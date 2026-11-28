@@ -32,8 +32,8 @@ func Open(dsn string) (*DB, error) {
 	return &DB{db}, nil
 }
 
-// Rebind turns "?" placeholders into $1, $2, ... A "?" inside a quoted string
-// is left alone.
+// Rebind turns "?" placeholders into $1, $2, ... in order, and "?N" into $N. A
+// "?" inside a quoted string is left alone.
 func Rebind(q string) string {
 	var b strings.Builder
 	n, quoted := 0, false
@@ -43,8 +43,11 @@ func Rebind(q string) string {
 		case c == '\'':
 			quoted = !quoted
 		case c == '?' && !quoted:
-			n++
 			b.WriteByte('$')
+			if i+1 < len(q) && q[i+1] >= '0' && q[i+1] <= '9' { // ?N is $N
+				continue
+			}
+			n++
 			b.WriteString(strconv.Itoa(n))
 			continue
 		}
