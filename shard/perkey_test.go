@@ -463,3 +463,79 @@ func TestPerKey_ExportSeesEveryRow(t *testing.T) {
 		t.Errorf("customerStats = %+v, want 2 customers and 30 rows", stats)
 	}
 }
+
+// A per-key shard keeps a table per key under any layout, not only the legacy
+// one: a build with no tenant columns, or with its own, scales its log sources
+// apart the same way.
+
+func perKeyLayouts() map[string]struct {
+	layout shape.Layout
+	values []string
+} {
+	return map[string]struct {
+		layout shape.Layout
+		values []string
+	}{
+		"no partition columns": {shape.NewLayout(), []string{}},
+		"account and tier": {shape.NewLayout(
+			shape.LayoutColumn{Name: "account_id", Type: shape.TypeInt64, Role: shape.RolePartition},
+			shape.LayoutColumn{Name: "tier", Type: shape.TypeString, Role: shape.RolePartition},
+		), []string{"7", "gold"}},
+	}
+}
+
+func TestPerKey_AnyLayoutKeepsATablePerKey(t *testing.T) {
+	for name, c := range perKeyLayouts() {
+		t.Run(name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "s.duckdb")
+			s, err := NewDuckDBShard("pk", path, WithPerKeyTables(), WithLayout(c.layout))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer s.Close()
+			if !s.PerKey() {
+				t.Fatal("a fresh shard opened WithPerKeyTables is not per-key")
+			}
+
+			var batch []*pb.LogRow
+			batch = append(batch, pkRows(pkStats, 2, "a")...)
+			batch = append(batch, pkRows(pkMain, 3, "b")...)
+			if err := s.IngestBatch(context.Background(), Batch{Rows: batch, PartitionValues: c.values}, nil); err != nil {
+				t.Fatalf("IngestBatch: %v", err)
+			}
+
+			partition, err := c.layout.Parse(c.values)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, w := range []struct {
+				k    pkKey
+				want int64
+			}{{pkStats, 2}, {pkMain, 3}} {
+				table := logtable.Name(partition, w.k.namespace, w.k.service, w.k.kind)
+				if got := countRows(t, s, `"`+table+`"`); got != w.want {
+					t.Errorf("%v: table holds %d rows, want %d", w.k, got, w.want)
+				}
+			}
+			if got := countRows(t, s, "logs"); got != 0 {
+				t.Errorf("the logs template holds %d rows, want 0", got)
+			}
+			if got := s.RowCount(); got != 5 {
+				t.Errorf("RowCount = %d, want 5", got)
+			}
+
+			s.Close()
+			again, err := NewDuckDBShard("pk", path, WithLayout(c.layout))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer again.Close()
+			if !again.PerKey() {
+				t.Error("a reopened per-key database lost its layout")
+			}
+			if got := countRows(t, again, again.source()); got != 5 {
+				t.Errorf("after reopen the tables hold %d rows, want 5", got)
+			}
+		})
+	}
+}

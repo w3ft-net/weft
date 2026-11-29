@@ -553,9 +553,6 @@ func (s *DuckDBShard) IngestBatch(ctx context.Context, b Batch, rec IngestRecord
 
 	var err error
 	if s.perKey {
-		if !s.layout.IsLegacy() {
-			return wrapIngestError(s.id, fmt.Errorf("layout %s: per-key tables are not supported", s.layout.Fingerprint), rec)
-		}
 		err = s.ingestPerKey(ctx, partition, rows)
 	} else {
 		err = s.ingestTable(ctx, "logs", partition, rows)
